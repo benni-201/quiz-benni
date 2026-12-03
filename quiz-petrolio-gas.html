@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz petrolio e gas</title>
+<style>
+  * { box-sizing: border-box; font-family: Calibri, Arial, sans-serif; }
+  body {
+    margin: 0; background: #0f172a; color: #f8fafc;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;
+  }
+  .app {
+    width: 100%; max-width: 980px; background: #1e293b; border: 2px solid #0ea5e9;
+    border-radius: 16px; padding: 28px; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .pill {
+    display: inline-block; background: #0f172a; border: 1px solid #0ea5e9; color: #0ea5e9;
+    padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: bold; letter-spacing: 0.4px;
+  }
+  h1 { margin: 12px 0 18px; font-size: 28px; }
+  .box {
+    background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 18px;
+  }
+  .statement { font-size: 22px; font-weight: bold; text-align: center; line-height: 1.4; }
+  .btns { display: flex; gap: 16px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; border: none; border-radius: 10px; padding: 14px 28px; font-size: 18px; font-weight: bold;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  .btn-vero { background: #10b981; color: #0f172a; }
+  .btn-falso { background: #ef4444; color: #ffffff; }
+  .btn-nav { background: #0ea5e9; color: #0f172a; font-size: 15px; padding: 11px 20px; }
+  .btn-gold { background: #f59e0b; color: #0f172a; font-size: 15px; padding: 11px 20px; }
+  .btn-ok-action { background: #10b981; color: #0f172a; font-size: 16px; padding: 12px 24px; }
+  .feedback { margin-top: 16px; padding: 14px; border-radius: 10px; background: #172554; border-left: 4px solid #f59e0b; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .q-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #141e30; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .q-title { font-weight: bold; font-size: 14px; }
+  .q-slots { display: flex; align-items: center; gap: 8px; }
+
+  .slot {
+    position: relative;
+    min-width: 84px;
+    height: 34px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    user-select: none;
+  }
+  .slot-giusta {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1.5px solid #10b981;
+    color: #6ee7b7;
+  }
+  .slot-sbagliata {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1.5px solid #ef4444;
+    color: #fca5a5;
+  }
+
+  .mark-overlay {
+    position: absolute;
+    inset: -5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .mark-check {
+    background: rgba(15, 23, 42, 0.72);
+    border: 2px solid #22c55e;
+  }
+  .mark-cross {
+    background: rgba(15, 23, 42, 0.72);
+    border: 2px solid #ef4444;
+  }
+
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat-card { flex: 1; min-width: 200px; background: #0f172a; border-radius: 10px; padding: 14px; text-align: center; font-size: 18px; font-weight: bold; }
+  .stat-ok { border: 2px solid #10b981; color: #10b981; }
+  .stat-ko { border: 2px solid #ef4444; color: #ef4444; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const STORAGE_KEY = "quiz_petrolio_gas_web";
+
+const questions = [
+  { num: 1, topic: "Origine", text: "Il petrolio si è formato in milioni di anni da alghe e plancton accumulati in ambienti marini e lagunari.", correct: true, exp: "A differenza del carbone (che deriva da alberi), il petrolio deriva da alghe e plancton sepolti sotto rocce sedimentarie in assenza di aria." },
+  { num: 2, topic: "Giacimenti", text: "Un giacimento petrolifero è una caverna vuota sotterranea piena di liquido libero.", correct: false, exp: "Il giacimento è una 'spugna' di roccia porosa (con petrolio, gas e acqua nei piccolissimi vuoti) trattenuta sotto uno strato di roccia impermeabile (trappola)." },
+  { num: 3, topic: "Ricerca", text: "Le carote estratte durante la perforazione di un pozzo esplorativo sono cilindri di roccia analizzati dai geologi.", correct: true, exp: "Dopo la sismica a riflessione, il pozzo esplorativo estrae campioni cilindrici di roccia chiamati carote per verificare presenza e quantità di idrocarburi." },
+  { num: 4, topic: "Estrazione", text: "L'albero di Natale serve a far risalire il greggio quando la pressione naturale non basta più.", correct: false, exp: "L'albero di Natale è il sistema di tubi e valvole sulla bocca del pozzo che regola la risalita naturale; quando la pressione non basta più si usa la pompa di estrazione (a bilanciere)." },
+  { num: 5, topic: "Trasporto", text: "Le moderne petroliere hanno un doppio scafo e compartimenti interni per ridurre il rischio di sversamenti e limitare l'oscillazione del carico.", correct: true, exp: "I compartimenti riducono l'oscillazione dei liquidi e il doppio scafo protegge il serbatoio interno in caso di urto sullo scafo esterno." },
+  { num: 6, topic: "Offshore", text: "Le piattaforme jack-up hanno gambe che scendono sul fondale marino e mantengono lo scafo sollevato sopra acqua e onde.", correct: true, exp: "Le piattaforme mobili autosollevanti (jack-up) si usano fino a circa 100 m di profondità e tengono lo scafo circa 20 m sopra il livello dell'acqua." },
+  { num: 7, topic: "Raffinazione", text: "Nella torre di distillazione frazionata il bitume si raccoglie in alto perché è il gas più leggero.", correct: false, exp: "Il bitume è il residuo pesante/solido che non vaporizza a 350 °C e si raccoglie sul fondo della colonna, usato per l'asfalto; in alto salgono i gas leggeri." },
+  { num: 8, topic: "Gas naturale", text: "Il metano viene trasportato su nave metaniera allo stato liquido (GNL) raffreddato a circa -161 °C, con un volume ridotto di circa 600 volte.", correct: true, exp: "Raffreddato a circa -161 °C, il metano diventa GNL (Gas Naturale Liquefatto), riducendo il volume di circa 600 volte per il trasporto marittimo." },
+  { num: 9, topic: "GNL e Sicurezza", text: "Nei terminali GNL il rigassificatore trasforma il gas naturale liquido di nuovo allo stato gassoso.", correct: true, exp: "Il rigassificatore riporta il GNL allo stato gassoso prima di inviarlo sulla terraferma tramite gasdotto." },
+  { num: 10, topic: "Centrali a gas", text: "Una centrale a ciclo combinato ha un rendimento inferiore a quello di una semplice centrale turbogas.", correct: false, exp: "La centrale turbogas ha un rendimento di circa il 30%, mentre la centrale a ciclo combinato abbina turbogas e gruppo vapore arrivando fino al 60% in condizioni ottimali." }
+];
+
+const CHECK_SVG = `
+  <span class="mark-overlay mark-check" title="Risposta corretta">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 13.5L9.5 18L19.5 6.5" stroke="#22c55e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>
+`;
+
+const CROSS_SVG = `
+  <span class="mark-overlay mark-cross" title="Risposta sbagliata">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+  </span>
+`;
+
+let state = loadState();
+
+function defaultState() {
+  return {
+    screen: "intro",
+    firstClickOutcome: Array(10).fill(null),
+    lastFeedback: null
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.firstClickOutcome) || parsed.firstClickOutcome.length !== 10) {
+      return defaultState();
+    }
+    return parsed;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function resetMemory() {
+  state = defaultState();
+  saveState();
+}
+
+function answerQuestion(idx, userChoiceIsTrue) {
+  const q = questions[idx];
+  const isRightNow = (userChoiceIsTrue === q.correct);
+
+  if (state.firstClickOutcome[idx] === null) {
+    state.firstClickOutcome[idx] = isRightNow;
+    saveState();
+  }
+
+  state.lastFeedback = {
+    idx,
+    isRightNow,
+    memorizedAsRight: state.firstClickOutcome[idx],
+    exp: q.exp
+  };
+  render();
+}
+
+function goToScreen(scr) {
+  state.screen = scr;
+  state.lastFeedback = null;
+  saveState();
+  render();
+}
+
+function confirmRecapAndGoEnd() {
+  resetMemory();
+  state.screen = "end";
+  render();
+}
+
+function replayQuiz() {
+  resetMemory();
+  state.screen = "intro";
+  render();
+}
+
+function render() {
+  const app = document.getElementById("app");
+
+  if (state.screen === "intro") {
+    app.innerHTML = `
+      <span class="pill">VERSIONE WEB</span>
+      <h1>Quiz petrolio e gas</h1>
+      <div class="box">
+        <p><strong>Chi l'ha fatto:</strong> Benny Salvino</p>
+        <p><strong>Com'è stato fatto:</strong> 10 domande Vero e Falso in versione web con memoria del primo clic e riepilogo finale delle risposte.</p>
+        <p><strong>In quanto tempo:</strong> Realizzato in pochi istanti in un'unica sessione di lavoro.</p>
+        <p><strong>Argomenti:</strong> Origine del petrolio e giacimenti, ricerca esplorativa e carote, estrazione e pompa, trasporto con petroliere, piattaforme offshore (jack up), raffinazione e distillazione frazionata, gas naturale, GNL e rigassificatori, centrali turbogas e a ciclo combinato.</p>
+      </div>
+      <div class="btns">
+        <button class="btn-nav" onclick="goToScreen('q0')">INIZIA IL QUIZ</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen.startsWith("q")) {
+    const idx = parseInt(state.screen.slice(1), 10);
+    const q = questions[idx];
+    const nextScr = idx < 9 ? `q${idx + 1}` : "recap";
+    const fb = (state.lastFeedback && state.lastFeedback.idx === idx) ? state.lastFeedback : null;
+
+    let fbHtml = "";
+    if (fb) {
+      const memLabel = fb.memorizedAsRight ? "GIUSTA (primo clic)" : "SBAGLIATA (primo clic)";
+      fbHtml = `
+        <div class="feedback">
+          <div><strong>Esito tentativo:</strong> ${fb.isRightNow ? "Risposta corretta!" : "Risposta errata."} — <em>In memoria resta: ${memLabel}</em></div>
+          <p style="margin:8px 0 12px;">${fb.exp}</p>
+          <button class="btn-nav" onclick="goToScreen('${nextScr}')">${idx < 9 ? "DOMANDA SUCCESSIVA" : "FINISCI IL QUIZ"}</button>
+        </div>
+      `;
+    }
+
+    app.innerHTML = `
+      <span class="pill">VERSIONE WEB • DOMANDA ${q.num} su 10</span>
+      <h1>Domanda ${q.num}</h1>
+      <div class="box">
+        <div class="statement">${q.text}</div>
+        <div class="btns">
+          <button class="btn-vero" onclick="answerQuestion(${idx}, true)">VERO</button>
+          <button class="btn-falso" onclick="answerQuestion(${idx}, false)">FALSO</button>
+        </div>
+        ${fbHtml}
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <button class="btn-gold" onclick="goToScreen('${nextScr}')">SALTA DOMANDA</button>
+        <button class="btn-nav" onclick="goToScreen('recap')">FINISCI IL QUIZ</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.screen === "recap") {
+    let giuste = 0;
+    let sbagliate = 0;
+
+    const rowsHtml = questions.map((q, i) => {
+      const val = state.firstClickOutcome[i];
+      let giustaOverlay = "";
+      let sbagliataOverlay = "";
+
+      if (val === true) {
+        giuste++;
+        giustaOverlay = CHECK_SVG;
+      } else if (val === false) {
+        sbagliate++;
+        sbagliataOverlay = CROSS_SVG;
+      }
+
+      return `
+        <div class="q-row">
+          <span class="q-title">Domanda ${q.num}</span>
+          <div class="q-slots">
+            <span class="slot slot-giusta">GIUSTA${giustaOverlay}</span>
+            <span class="slot slot-sbagliata">SBAGLIATA${sbagliataOverlay}</span>
+          </div>
+        </div>
+      `;
+    });
+
+    const leftCol = rowsHtml.slice(0, 5).join("");
+    const rightCol = rowsHtml.slice(5, 10).join("");
+
+    app.innerHTML = `
+      <span class="pill">VERSIONE WEB • RIEPILOGO</span>
+      <h1>Quiz petrolio e gas</h1>
+      <div class="stats">
+        <div class="stat-card stat-ok">RISPOSTE GIUSTE: ${giuste} / 10</div>
+        <div class="stat-card stat-ko">RISPOSTE SBAGLIATE: ${sbagliate} / 10</div>
+      </div>
+      <div class="grid-2">
+        <div class="box">${leftCol}</div>
+        <div class="box">${rightCol}</div>
+      </div>
+      <div class="btns">
+        <button class="btn-ok-action" onclick="confirmRecapAndGoEnd()">VA BENE</button>
+      </div>
+    `;
+    return;
+  }
+
+  app.innerHTML = `
+    <span class="pill">VERSIONE WEB</span>
+    <h1>Grazie per aver utilizzato questo quiz!</h1>
+    <div class="box" style="text-align:center;">
+      <p style="font-size:20px;">Grazie per aver giocato e ripassato con questo quiz su petrolio e gas naturale.</p>
+      <p style="font-size:24px; font-weight:bold; color:#0ea5e9; margin-top:24px;">A presto, Benny Salvino</p>
+    </div>
+    <div class="btns">
+      <button class="btn-nav" onclick="replayQuiz()">RIGIOCA</button>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
