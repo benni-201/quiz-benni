@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petrolio e Gas Naturale — Quiz Interattivo</title>
+<style>
+  :root {
+    --bg-dark: #0b111e;
+    --bg-panel: #131c2e;
+    --bg-card: #1a263e;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --accent-gold: #f59e0b;
+    --accent-gold-hover: #d97706;
+    --accent-blue: #38bdf8;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Pattern energetico di sfondo per riempire lo spazio visivo */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Modalità Triplo Schermo 5760x1080 */
+  body.triple-mode {
+    overflow-x: auto;
+  }
+
+  body.triple-mode #app-wrapper.in-quiz {
+    width: 5760px;
+    height: 1080px;
+    min-height: 1080px;
+    max-height: 1080px;
+    overflow: hidden;
+  }
+
+  /* Barra superiore globale */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    background: rgba(11, 17, 30, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    height: 68px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--accent-gold);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .badge-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .badge-pill strong {
+    color: var(--text-main);
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .btn-home {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-home:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* HOME PAGE */
+  #home-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+
+  .home-container {
+    width: 100%;
+    max-width: 1120px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 36px;
+  }
+
+  @media (max-width: 900px) {
+    .home-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--accent-gold);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .presenter-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+
+  .presenter-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .presenter-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #ffffff;
+    user-select: none;
+  }
+
+  .presenter-sub {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .topic-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+  }
+
+  .topic-icon {
+    font-size: 1.3rem;
+  }
+
+  .home-right {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .visual-banner {
+    width: 100%;
+    height: 170px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #090d16 100%);
+    border: 1px solid var(--border-subtle);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mode-selector-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .mode-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mode-btn {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 14px 12px;
+    border-radius: 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mode-btn.active {
+    border-color: var(--accent-gold);
+    background: rgba(245, 158, 11, 0.12);
+    color: #ffffff;
+  }
+
+  .mode-btn-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .mode-btn-sub {
+    font-size: 0.78rem;
+    opacity: 0.85;
+  }
+
+  .start-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btn-start {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-gold) 0%, #ea580c 100%);
+    color: #0b111e;
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 16px 24px;
+    border-radius: 14px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.45);
+  }
+
+  .resume-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-continue {
+    background: var(--accent-emerald);
+    color: #06281e;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 16px 18px;
+    border-radius: 14px;
+  }
+
+  .btn-continue:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-restart {
+    background: rgba(244, 63, 94, 0.16);
+    border: 2px solid var(--accent-rose);
+    color: #fecdd3;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 16px 18px;
+    border-radius: 14px;
+  }
+
+  .btn-restart:hover {
+    background: var(--accent-rose);
+    color: #ffffff;
+  }
+
+  /* AREA QUIZ */
+  #quiz-view {
+    display: none;
+    flex: 1;
+    width: 100%;
+  }
+
+  /* Layout singolo schermo (Modalità Classica) */
+  .single-screen-container {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 20px;
+    width: 100%;
+  }
+
+  /* Layout Triplo Schermo (5760 x 1080) */
+  .triple-screen-grid {
+    display: grid;
+    grid-template-columns: 1920px 1920px 1920px;
+    width: 5760px;
+    height: calc(1080px - 68px);
+  }
+
+  .monitor-zone {
+    height: 100%;
+    padding: 28px 42px;
+    border-right: 2px dashed rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .monitor-zone:last-child {
+    border-right: none;
+  }
+
+  .monitor-zone.center-monitor {
+    background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.06), transparent 70%);
+  }
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .zone-tag {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-blue);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 5px 12px;
+    border-radius: 8px;
+  }
+
+  .page-counter {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-blue));
+    transition: width 0.35s ease;
+  }
+
+  /* Illustrazione centrale dedicata allo schermo centrale */
+  .center-illustration-box {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .center-illustration-caption {
+    max-width: 55%;
+    z-index: 2;
+  }
+
+  .center-illustration-caption h4 {
+    color: var(--accent-gold);
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .center-illustration-caption p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .center-illustration-svg {
+    width: 42%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Card Domanda */
+  .question-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 26px 30px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--accent-gold);
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+    margin-bottom: 20px;
+  }
+
+  /* Opzioni Vero/Falso e Scelta Multipla */
+  .options-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .options-list.vf-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .opt-btn {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 16px 20px;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .options-list.vf-grid .opt-btn {
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    padding: 24px;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    background: rgba(245, 158, 11, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .opt-btn.selected-correct {
+    border-color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.2);
+    color: #ffffff;
+  }
+
+  .opt-btn.selected-wrong {
+    border-color: var(--accent-rose);
+    background: rgba(244, 63, 94, 0.2);
+    color: #ffffff;
+  }
+
+  /* Tipologia Collega gli elementi */
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .match-left {
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+
+  .match-select {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--accent-blue);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    width: 100%;
+  }
+
+  /* Tipologia Linea Temporale / Sequenza */
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 12px 16px;
+    border-radius: 12px;
+    gap: 12px;
+  }
+
+  .timeline-step-num {
+    background: var(--accent-gold);
+    color: #0b111e;
+    font-weight: 800;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+  }
+
+  .timeline-text {
+    flex: 1;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  .timeline-arrows {
+    display: flex;
+    gap: 6px;
+  }
+
+  .arrow-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arrow-btn:hover {
+    background: var(--accent-blue);
+    color: #0b111e;
+  }
+
+  .btn-confirm-complex {
+    margin-top: 16px;
+    background: var(--accent-blue);
+    color: #0b111e;
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: 800;
+    border-radius: 12px;
+    align-self: flex-end;
+  }
+
+  .btn-confirm-complex:hover {
+    filter: brightness(1.1);
+  }
+
+  .feedback-banner {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    font-weight: 600;
+    display: none;
+  }
+
+  .feedback-banner.ok {
+    display: block;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid var(--accent-emerald);
+    color: #a7f3d0;
+  }
+
+  .feedback-banner.ko {
+    display: block;
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid var(--accent-rose);
+    color: #fecdd3;
+  }
+
+  .zone-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .btn-nav {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-nav:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .btn-nav:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* PAGINE FINALI (RIEPILOGO RISPOSTE & RINGRAZIAMENTI) */
+  .final-screen-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .score-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .score-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .score-pill .num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .score-pill.good .num { color: var(--accent-emerald); }
+  .score-pill.bad .num { color: var(--accent-rose); }
+  .score-pill.tot .num { color: var(--accent-gold); }
+
+  .review-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .review-item {
+    background: var(--bg-card);
+    border-left: 4px solid var(--text-muted);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  .review-item.ok { border-left-color: var(--accent-emerald); }
+  .review-item.ko { border-left-color: var(--accent-rose); }
+
+  .thanks-center {
+    text-align: center;
+    margin: auto 0;
+    padding: 20px;
+  }
+
+  .thanks-center h2 {
+    font-size: 2.3rem;
+    color: var(--accent-gold);
+    margin-bottom: 14px;
+  }
+
+  .thanks-center p {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 28px auto;
+    line-height: 1.6;
+  }
+
+  /* Pulsante rapido per vedere il riepilogo finale quando tutte le domande sono complete */
+  .btn-finish-all {
+    background: linear-gradient(135deg, var(--accent-emerald), #059669);
+    color: #ffffff;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+
+<div id="app-wrapper">
+  <!-- BARRA SUPERIORE -->
+  <header class="top-bar">
+    <div class="brand-title">
+      <span>🛢️</span>
+      <span>ENERGIA & IDROCARBURI — PIATTAFORMA INTERATTIVA</span>
+    </div>
+    <div class="top-actions">
+      <span class="badge-pill" id="header-mode-badge">Risoluzione: <strong>Classica</strong></span>
+      <span class="badge-pill" id="header-progress-badge" style="display:none;">Completate: <strong id="global-answered-count">0/10</strong></span>
+      <button class="btn-home" id="btn-go-home" style="display:none;" onclick="returnToHome()">🏠 Torna alla Home</button>
+    </div>
+  </header>
+
+  <!-- HOME PAGE -->
+  <main id="home-view">
+    <div class="home-container">
+      <div class="home-left">
+        <span class="hero-tag">Progetto Didattico • Tecnologia ed Energia</span>
+        <h1 class="hero-title">Petrolio e Gas Naturale: Dal Giacimento alla Raffineria</h1>
+        <p class="hero-desc">
+          Un percorso interattivo completo su origine, estrazione, raffinazione, trasporto e impatto ambientale degli idrocarburi. Affronta domande Vero o Falso, Scelta Multipla, Collegamenti logici e Linee Temporali.
+        </p>
+
+        <div class="presenter-box">
+          <div class="presenter-label">Presentazione a cura di</div>
+          <div class="presenter-name">Benny Salvino</div>
+          <div class="presenter-sub">Classe 3ª Media • Approfondimento Scientifico-Tecnologico</div>
+        </div>
+
+        <div class="topic-grid">
+          <div class="topic-card"><span class="topic-icon">🪨</span><span>Formazione e Rocce Trappola</span></div>
+          <div class="topic-card"><span class="topic-icon">🏗️</span><span>Trivellazione Onshore e Offshore</span></div>
+          <div class="topic-card"><span class="topic-icon">🔥</span><span>Distillazione Frazionata</span></div>
+          <div class="topic-card"><span class="topic-icon">🌍</span><span>Gas Naturale e Transizione</span></div>
+        </div>
+      </div>
+
+      <div class="home-right">
+        <div>
+          <div class="visual-banner">
+            <!-- Illustrazione SVG Piattaforma Petrolifera e Raffineria -->
+            <svg width="100%" height="100%" viewBox="0 0 420 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="seaGrad" x1="0" y1="115" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="420" height="170" fill="url(#skyGrad)"/>
+              <circle cx="340" cy="42" r="22" fill="#f59e0b" fill-opacity="0.22"/>
+              <circle cx="340" cy="42" r="12" fill="#f59e0b"/>
+              <!-- Piattaforma Offshore -->
+              <rect x="85" y="82" width="110" height="14" rx="3" fill="#475569"/>
+              <rect x="98" y="96" width="10" height="40" fill="#334155"/>
+              <rect x="172" y="96" width="10" height="40" fill="#334155"/>
+              <!-- Torre Derrick -->
+              <polygon points="122,82 135,28 145,28 158,82" stroke="#f59e0b" stroke-width="2.5" fill="rgba(245,158,11,0.12)"/>
+              <line x1="127" y1="62" x2="153" y2="62" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="131" y1="45" x2="149" y2="45" stroke="#f59e0b" stroke-width="2"/>
+              <!-- Fiamma Torcia -->
+              <path d="M185 64 C182 54, 192 48, 190 40 C197 48, 197 58, 189 64 Z" fill="#fb923c"/>
+              <line x1="188" y1="82" x2="188" y2="64" stroke="#94a3b8" stroke-width="2"/>
+              <!-- Mare e Giacimento Sotterraneo -->
+              <rect x="0" y="115" width="420" height="55" fill="url(#seaGrad)"/>
+              <line x1="140" y1="82" x2="140" y2="152" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 3"/>
+              <ellipse cx="140" cy="154" rx="58" ry="10" fill="#090d16" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="140" y="157" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">GIACIMENTO</text>
+            </svg>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <span class="mode-selector-label">Scegli Risoluzione Schermo</span>
+            <div class="mode-options">
+              <button type="button" class="mode-btn active" id="btn-mode-classic" onclick="selectResolution('classic')">
+                <span class="mode-btn-title">🖥️ Classica</span>
+                <span class="mode-btn-sub">1 Schermo • 10 Domande</span>
+              </button>
+              <button type="button" class="mode-btn" id="btn-mode-triple" onclick="selectResolution('triple')">
+                <span class="mode-btn-title">🖥️🖥️🖥️ 5760 × 1080</span>
+                <span class="mode-btn-sub">3 Schermi • 30 Domande (10/lato)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-controls" id="start-controls-area">
+          <!-- Stato iniziale: solo START -->
+          <button type="button" class="btn-start" id="btn-first-start" onclick="startQuizFresh()">
+            🚀 START QUIZ
+          </button>
+
+          <!-- Stato dopo "Torna alla Home": Continua o Ricomincia -->
+          <div class="resume-row" id="resume-controls" style="display:none;">
+            <button type="button" class="btn-continue" onclick="continueQuiz()">
+              ▶️ Continua il Quiz
+            </button>
+            <button type="button" class="btn-restart" onclick="restartQuizConfirm()">
+              🔄 Ricomincia il Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AREA QUIZ -->
+  <section id="quiz-view"></section>
+</div>
+
+<script>
+// ============================================================================
+// ILLUSTRAZIONI SVG PER LO SCHERMO CENTRALE (MODALITÀ TRIPLO SCHERMO)
+// ============================================================================
+const centerVisuals = [
+  {
+    title: "Formazione del Petrolio (Milioni di anni fa)",
+    desc: "Resti di plancton e microrganismi marini sepolti sotto strati di sedimenti si trasformano per pressione e calore in kerogene e idrocarburi.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="10" y="10" width="240" height="30" rx="4" fill="#0284c7" opacity="0.4"/>
+      <text x="130" y="29" fill="#e0f2fe" font-size="11" font-weight="bold" text-anchor="middle">Bacino Marino Antico</text>
+      <rect x="10" y="44" width="240" height="32" rx="4" fill="#64748b" opacity="0.5"/>
+      <text x="130" y="64" fill="#f1f5f9" font-size="11" text-anchor="middle">Strati Sedimentari (Argilla e Sabbia)</text>
+      <rect x="10" y="80" width="240" height="60" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <ellipse cx="130" cy="112" rx="75" ry="18" fill="#090d16"/>
+      <text x="130" y="116" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Roccia Madre • 60°C - 150°C</text>
+    </svg>`
+  },
+  {
+    title: "Trappola Petrolifera Anticlinale",
+    desc: "Gli idrocarburi risalgono attraverso la roccia serbatoio porosa finché non vengono bloccati da una cupola di roccia impermeabile.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <path d="M20 130 Q130 20 240 130" stroke="#94a3b8" stroke-width="14" fill="none"/>
+      <path d="M45 130 Q130 45 215 130" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+      <path d="M85 88 Q130 62 175 88 Z" fill="#38bdf8" opacity="0.75"/>
+      <text x="130" y="83" fill="#0b111e" font-size="9" font-weight="bold" text-anchor="middle">GAS</text>
+      <text x="130" y="106" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">PETROLIO</text>
+      <text x="130" y="126" fill="#60a5fa" font-size="9" font-weight="bold" text-anchor="middle">ACQUA SALATA</text>
+    </svg>`
+  },
+  {
+    title: "Torre di Trivellazione (Derrick)",
+    desc: "Lo scalpello rotante perfora gli strati rocciosi mentre i fanghi di perforazione raffreddano la punta e bilanciano la pressione.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="105,110 124,18 136,18 155,110" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+      <line x1="112" y1="80" x2="148" y2="80" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="118" y1="50" x2="142" y2="50" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="130" y1="18" x2="130" y2="142" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="20" y="110" width="220" height="32" fill="#334155" rx="4"/>
+      <circle cx="130" cy="140" r="6" fill="#fbbf24"/>
+    </svg>`
+  },
+  {
+    title: "Piattaforma Offshore in Mare Aperto",
+    desc: "Per estrarre dai fondali marini si usano piattaforme poggate sul fondo fino a 300 metri o piattaforme galleggianti ancorate.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="10" y="75" width="240" height="65" fill="#0369a1" opacity="0.45" rx="6"/>
+      <rect x="75" y="52" width="110" height="14" fill="#cbd5e1" rx="2"/>
+      <rect x="90" y="66" width="10" height="74" fill="#64748b"/>
+      <rect x="160" y="66" width="10" height="74" fill="#64748b"/>
+      <polygon points="118,52 128,20 134,20 144,52" stroke="#f59e0b" stroke-width="2" fill="none"/>
+      <text x="130" y="115" fill="#e0f2fe" font-size="11" font-weight="bold" text-anchor="middle">Estrazione Sottomarina</text>
+    </svg>`
+  },
+  {
+    title: "Torre di Distillazione Frazionata",
+    desc: "Il greggio riscaldato a 350-400°C vaporizza e si separa in base al diverso punto di ebollizione delle sue frazioni.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="95" y="12" width="70" height="126" rx="18" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+      <line x1="95" y1="40" x2="165" y2="40" stroke="#64748b" stroke-dasharray="4 2"/>
+      <line x1="95" y1="68" x2="165" y2="68" stroke="#64748b" stroke-dasharray="4 2"/>
+      <line x1="95" y1="96" x2="165" y2="96" stroke="#64748b" stroke-dasharray="4 2"/>
+      <text x="130" y="30" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">GAS (20°C)</text>
+      <text x="130" y="58" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">BENZINA (70°C)</text>
+      <text x="130" y="86" fill="#fb923c" font-size="9" font-weight="bold" text-anchor="middle">GASOLIO (250°C)</text>
+      <text x="130" y="122" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">BITUME (350°C+)</text>
+    </svg>`
+  },
+  {
+    title: "Trasporto Globale: Oleodotti e Petroliere",
+    desc: "Il greggio e il gas viaggiano attraverso migliaia di chilometri di condotte in acciaio o su navi cisterna a doppio scafo.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <path d="M35 95 L215 95 L195 122 L55 122 Z" fill="#475569" stroke="#f59e0b" stroke-width="2"/>
+      <rect x="75" y="78" width="95" height="17" fill="#334155"/>
+      <rect x="175" y="68" width="22" height="27" fill="#cbd5e1"/>
+      <path d="M15 126 Q75 118 135 126 T245 126" stroke="#38bdf8" stroke-width="3" fill="none"/>
+      <text x="130" y="42" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Petroliera a Doppio Scafo</text>
+    </svg>`
+  },
+  {
+    title: "Il Gas Naturale (Metano CH₄)",
+    desc: "Composto principalmente da metano, è il combustibile fossile meno inquinante e può essere liquefatto a -162°C (GNL).",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <circle cx="130" cy="75" r="24" fill="#38bdf8" opacity="0.85"/>
+      <text x="130" y="80" fill="#0b111e" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <circle cx="80" cy="45" r="14" fill="#f59e0b"/><text x="80" y="49" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="180" cy="45" r="14" fill="#f59e0b"/><text x="180" y="49" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="80" cy="105" r="14" fill="#f59e0b"/><text x="80" y="109" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="180" cy="105" r="14" fill="#f59e0b"/><text x="180" y="109" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <line x1="92" y1="53" x2="110" y2="63" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="168" y1="53" x2="150" y2="63" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="92" y1="97" x2="110" y2="87" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="168" y1="97" x2="150" y2="87" stroke="#94a3b8" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    title: "Centrali Termoelettriche a Ciclo Combinato",
+    desc: "Sfruttano sia una turbina a gas sia una turbina a vapore alimentata dai fumi caldi, raggiungendo rendimenti fino al 60%.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="25" y="45" width="65" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="57" y="79" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Turbina Gas</text>
+      <line x1="90" y1="75" x2="125" y2="75" stroke="#fb923c" stroke-width="3"/>
+      <rect x="125" y="45" width="65" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="157" y="79" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Turbina Vapore</text>
+      <line x1="190" y1="75" x2="225" y2="75" stroke="#10b981" stroke-width="3"/>
+      <circle cx="235" cy="75" r="14" fill="#10b981"/>
+      <text x="235" y="79" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">⚡</text>
+    </svg>`
+  },
+  {
+    title: "Petrolchimica e Prodotti di Uso Quotidiano",
+    desc: "Dalla virgin nafta si ricavano materie plastiche, fibre sintetiche, fertilizzanti, farmaci e gomme.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="130,30 165,50 165,90 130,110 95,90 95,50" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2.5"/>
+      <text x="130" y="74" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">POLIMERI</text>
+      <text x="45" y="45" fill="#e2e8f0" font-size="10" font-weight="bold">• Plastiche</text>
+      <text x="45" y="110" fill="#e2e8f0" font-size="10" font-weight="bold">• Tessuti</text>
+      <text x="180" y="45" fill="#e2e8f0" font-size="10" font-weight="bold">• Farmaci</text>
+      <text x="180" y="110" fill="#e2e8f0" font-size="10" font-weight="bold">• Gomme</text>
+    </svg>`
+  },
+  {
+    title: "Impatto Ambientale e Transizione Energetica",
+    desc: "Ridurre le emissioni di CO₂ e prevenire gli sversamenti in mare è la sfida chiave verso le fonti rinnovabili.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <circle cx="85" cy="75" r="36" fill="#0284c7" opacity="0.4" stroke="#38bdf8" stroke-width="2"/>
+      <text x="85" y="79" fill="#e0f2fe" font-size="11" font-weight="bold" text-anchor="middle">PIANETA</text>
+      <path d="M135 75 L175 75" stroke="#10b981" stroke-width="3"/>
+      <polygon points="175,69 187,75 175,81" fill="#10b981"/>
+      <circle cx="215" cy="75" r="26" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="2"/>
+      <text x="215" y="79" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">CO₂ ↓</text>
+    </svg>`
+  }
+];
+
+// ============================================================================
+// DATABASE DELLE 30 DOMANDE (10 SINISTRA, 10 CENTRO, 10 DESTRA)
+// ============================================================================
+const questionsDB = {
+  // SCHERMO SINISTRO (Domande 1-10 — usate anche nella Modalità Classica)
+  left: [
+    {
+      id: "L1",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Il petrolio si è formato in poche migliaia di anni dalla decomposizione di grandi dinosauri terrestri.",
+      correct: "Falso",
+      explanation: "Falso: il petrolio si è formato in milioni di anni dalla trasformazione di plancton e microrganismi marini sepolti sotto sedimenti."
+    },
+    {
+      id: "L2",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Quale caratteristica deve avere la 'roccia copertura' (o roccia tappo) in un giacimento petrolifero?",
+      options: [
+        "Deve essere completamente impermeabile per impedire agli idrocarburi di risalire",
+        "Deve essere molto spugnosa e piena di fratture",
+        "Deve trovarsi sempre sotto lo strato di acqua salata",
+        "Deve essere composta esclusivamente da carbone fossile"
+      ],
+      correct: "Deve essere completamente impermeabile per impedire agli idrocarburi di risalire",
+      explanation: "La roccia impermeabile (come l'argilla) blocca la risalita di petrolio e gas, creando la trappola petrolifera."
+    },
+    {
+      id: "L3",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Abbina ciascun elemento della trivellazione alla sua funzione principale:",
+      pairs: [
+        { left: "Scalpello rotante", right: "Frantuma gli strati di roccia in profondità" },
+        { left: "Fanghi di perforazione", right: "Raffreddano la punta e portano in superficie i detriti" },
+        { left: "Torre Derrick", right: "Sostiene le aste di perforazione in superficie" }
+      ],
+      explanation: "Lo scalpello perfora, i fanghi raffreddano e bilanciano le pressioni, mentre la torre Derrick sostiene l'intero impianto."
+    },
+    {
+      id: "L4",
+      type: "timeline",
+      typeLabel: "Linea Temporale • Ordina le Fasi",
+      question: "Metti in ordine cronologico le fasi dalla formazione del petrolio fino al suo utilizzo:",
+      correctOrder: [
+        "Deposito di plancton sui fondali marini antichi",
+        "Seppellimento sotto sedimenti e formazione del kerogene",
+        "Migrazione verso la roccia serbatoio e blocco nella trappola",
+        "Estrazione tramite pozzo e distillazione in raffineria"
+      ],
+      explanation: "Prima si deposita il plancton, poi diventa kerogene per pressione e calore, quindi migra nella trappola e infine viene estratto e raffinato."
+    },
+    {
+      id: "L5",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Nella torre di distillazione frazionata (topping), i prodotti più leggeri come i gas e la benzina si raccolgono nella parte alta della colonna.",
+      correct: "Vero",
+      explanation: "Vero: i vapori più leggeri hanno temperature di condensazione più basse e salgono fino ai piatti superiori della torre."
+    },
+    {
+      id: "L6",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Qual è il componente principale del gas naturale?",
+      options: [
+        "Metano (CH₄)",
+        "Anidride carbonica (CO₂)",
+        "Ossigeno puro (O₂)",
+        "Monossido di carbonio (CO)"
+      ],
+      correct: "Metano (CH₄)",
+      explanation: "Il gas naturale è composto per oltre l'85-95% da metano (CH₄), l'idrocarburo più semplice e leggero."
+    },
+    {
+      id: "L7",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Collega ciascuna frazione del petrolio al suo utilizzo tipico:",
+      pairs: [
+        { left: "Cherosene", right: "Carburante per motori a reazione degli aerei" },
+        { left: "Bitume", right: "Asfaltatura di strade e impermeabilizzazioni" },
+        { left: "Virgin Nafta", right: "Materia prima per l'industria petrolchimica e plastiche" }
+      ],
+      explanation: "Il cherosene alimenta gli aerei, il bitume serve per l'asfalto e la virgin nafta è la base della petrolchimica."
+    },
+    {
+      id: "L8",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Il gas naturale liquefatto (GNL) viene raffreddato a circa -162 °C per ridurne il volume di circa 600 volte e trasportarlo via nave.",
+      correct: "Vero",
+      explanation: "Vero: liquefacendo il metano a -162 °C il suo volume si riduce di circa 600 volte, rendendo conveniente il trasporto sulle navi metaniere."
+    },
+    {
+      id: "L9",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Quale vantaggio offre una centrale termoelettrica a ciclo combinato rispetto a una centrale tradizionale?",
+      options: [
+        "Recupera il calore dei gas di scarico per produrre vapore e aumenta il rendimento fino al 60%",
+        "Non utilizza alcun combustibile fossile",
+        "Funziona esclusivamente grazie all'energia delle maree",
+        "Produce solo acqua distillata senza generare elettricità"
+      ],
+      correct: "Recupera il calore dei gas di scarico per produrre vapore e aumenta il rendimento fino al 60%",
+      explanation: "Abbinando una turbina a gas e una a vapore alimentata dal calore residuo, il rendimento complessivo sale attorno al 55-60%."
+    },
+    {
+      id: "L10",
+      type: "timeline",
+      typeLabel: "Linea Temporale • Ordina per Temperatura",
+      question: "Ordina queste frazioni dal punto di ebollizione PIÙ BASSO (cima della torre) al PIÙ ALTO (fondo della torre):",
+      correctOrder: [
+        "Gas di raffineria (GPL)",
+        "Benzina per autotrazione",
+        "Gasolio (Diesel)",
+        "Oli combustibili pesanti e bitume"
+      ],
+      explanation: "Dall'alto verso il basso della torre di frazionamento si incontrano in ordine: gas, benzina, gasolio e infine residui pesanti/bitume."
+    }
+  ],
+
+  // SCHERMO CENTRALE (Domande 11-20 — accompagnate dalle immagini)
+  center: [
+    {
+      id: "C1",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Osservando lo schema della formazione: cosa indica il termine 'kerogene'?",
+      options: [
+        "La sostanza organica intermedia che si trasforma in petrolio e gas con calore e pressione",
+        "Un tipo di trivella diamantata per fondali oceanici",
+        "Il serbatoio di stoccaggio delle raffinerie costiere",
+        "Un additivo chimico usato nelle benzine verdi"
+      ],
+      correct: "La sostanza organica intermedia che si trasforma in petrolio e gas con calore e pressione",
+      explanation: "Il kerogene è la materia organica insolubile contenuta nella roccia madre che, nella 'finestra del petrolio', genera idrocarburi."
+    },
+    {
+      id: "C2",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "All'interno di una trappola petrolifera, il gas naturale si posiziona sotto allo strato di acqua salata perché è più pesante.",
+      correct: "Falso",
+      explanation: "Falso: per densità, il gas (più leggero) sta in alto, il petrolio al centro e l'acqua salata (più densa) sul fondo."
+    },
+    {
+      id: "C3",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Abbina ogni fase della ricerca petrolifera al suo scopo:",
+      pairs: [
+        { left: "Prospezione sismica", right: "Usa onde sonore per mappare gli strati del sottosuolo" },
+        { left: "Pozzo esplorativo", right: "Verifica fisicamente la presenza di idrocarburi" },
+        { left: "Albero di Natale", right: "Sistema di valvole in superficie che regola il flusso del pozzo" }
+      ],
+      explanation: "Prima si studia il sottosuolo con onde sismiche, poi si scava un pozzo esplorativo e infine si installano le valvole di controllo."
+    },
+    {
+      id: "C4",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Fino a quale profondità del fondale marino operano generalmente le piattaforme offshore fisse con tralicci poggiati sul fondo?",
+      options: [
+        "Fino a circa 300 metri di profondità",
+        "Oltre 5.000 metri di profondità",
+        "Solo in acque dolci fluviali sotto i 2 metri",
+        "Esclusivamente sulla terraferma desertica"
+      ],
+      correct: "Fino a circa 300 metri di profondità",
+      explanation: "Le piattaforme con struttura fissa poggiata sul fondale lavorano fino a circa 300 metri; oltre si usano piattaforme galleggianti o navi."
+    },
+    {
+      id: "C5",
+      type: "timeline",
+      typeLabel: "Linea Temporale • Processo in Raffineria",
+      question: "Metti in sequenza corretta le operazioni che il greggio subisce in raffineria:",
+      correctOrder: [
+        "Desalazione e pulizia del greggio dalle impurità",
+        "Riscaldamento nel forno tubolare fino a circa 350-400 °C",
+        "Ingresso nella colonna di distillazione frazionata",
+        "Condensazione delle diverse frazioni sui piatti a varie altezze"
+      ],
+      explanation: "Il greggio viene prima depurato, poi scaldato nel forno e infine inviato nella torre di frazionamento dove condensa per fasce di temperatura."
+    },
+    {
+      id: "C6",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Le moderne petroliere sono costruite con un 'doppio scafo' per ridurre il rischio di fuoriuscita di petrolio in caso di urto.",
+      correct: "Vero",
+      explanation: "Vero: il doppio scafo crea un'intercapedine di sicurezza tra lo scafo esterno e le cisterne che contengono il greggio."
+    },
+    {
+      id: "C7",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Perché al gas naturale distribuito nelle reti domestiche viene aggiunto un odorizzante (come il tetraidrotiofene)?",
+      options: [
+        "Perché il metano puro è inodore e l'odore permette di rilevare subito eventuali fughe",
+        "Per aumentare il potere calorifico durante la cottura",
+        "Per evitare che il gas congeli nei tubi d'inverno",
+        "Per colorare la fiamma di rosso"
+      ],
+      correct: "Perché il metano puro è inodore e l'odore permette di rilevare subito eventuali fughe",
+      explanation: "Il metano in natura è completamente inodore e incolore: l'odorizzazione è una misura fondamentale di sicurezza domestica."
+    },
+    {
+      id: "C8",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Collega i componenti di una centrale termoelettrica alla loro funzione:",
+      pairs: [
+        { left: "Camera di combustione", right: "Brucia il combustibile generando gas ad alta temperatura" },
+        { left: "Turbina", right: "Trasforma l'energia termica e cinetica in rotazione meccanica" },
+        { left: "Alternatore", right: "Converte l'energia meccanica di rotazione in energia elettrica" }
+      ],
+      explanation: "La combustione genera gas caldi, la turbina ruota e l'alternatore produce corrente elettrica."
+    },
+    {
+      id: "C9",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Il 'cracking' in raffineria serve a spezzare le molecole pesanti del petrolio in molecole più leggere come la benzina.",
+      correct: "Vero",
+      explanation: "Vero: il cracking termico o catalitico rompe le lunghe catene di idrocarburi pesanti per aumentare la resa di benzine leggere."
+    },
+    {
+      id: "C10",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Quale gas serra viene emesso principalmente dalla combustione di petrolio e gas naturale?",
+      options: [
+        "Anidride carbonica (CO₂)",
+        "Elio (He)",
+        "Azoto molecolare (N₂)",
+        "Ozono stratosferico (O₃)"
+      ],
+      correct: "Anidride carbonica (CO₂)",
+      explanation: "La combustione degli idrocarburi libera carbonio fossile sotto forma di CO₂, il principale gas climalterante."
+    }
+  ],
+
+  // SCHERMO DESTRO (Domande 21-30)
+  right: [
+    {
+      id: "R1",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Il petrolio greggio appena estratto ha sempre lo stesso colore giallo chiaro e la stessa fluidità in tutto il mondo.",
+      correct: "Falso",
+      explanation: "Falso: a seconda del giacimento, il greggio varia dal giallo paglierino al nero pece e può essere molto fluido o denso e viscoso."
+    },
+    {
+      id: "R2",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Quale unità di misura viene usata internazionalmente per quotare il volume del petrolio?",
+      options: [
+        "Il barile (pari a circa 159 litri)",
+        "Il quintale metrico (100 kg)",
+        "Il chilowattora (kWh)",
+        "Il metro cubo standard (Sm³)"
+      ],
+      correct: "Il barile (pari a circa 159 litri)",
+      explanation: "Un barile di petrolio equivale esattamente a 42 galloni USA, cioè circa 158,98 litri."
+    },
+    {
+      id: "R3",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Associa ciascuna sigla al suo significato nel settore energetico:",
+      pairs: [
+        { left: "GPL", right: "Gas di Petrolio Liquefatto (propano e butano)" },
+        { left: "GNL", right: "Gas Naturale Liquefatto trasportato via nave" },
+        { left: "OPEC", right: "Organizzazione dei Paesi Esportatori di Petrolio" }
+      ],
+      explanation: "GPL indica propano/butano liquefatti, GNL il metano liquefatto a -162°C e OPEC il cartello dei paesi produttori."
+    },
+    {
+      id: "R4",
+      type: "timeline",
+      typeLabel: "Linea Temporale • Dal Giacimento a Casa Tua (Gas)",
+      question: "Metti in ordine il percorso del gas naturale dal giacimento fino al fornello domestico:",
+      correctOrder: [
+        "Estrazione dal giacimento e separazione dalle impurità",
+        "Trasporto ad alta pressione nei grandi gasdotti internazionali",
+        "Riduzione della pressione nelle cabine di regolazione e odorizzazione",
+        "Distribuzione nella rete urbana fino ai contatori domestici"
+      ],
+      explanation: "Il gas viene estratto, viaggia ad alta pressione nei gasdotti, viene odorizzato e ridotto di pressione prima di entrare nelle reti cittadine."
+    },
+    {
+      id: "R5",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "A parità di energia prodotta, la combustione del gas naturale emette meno CO₂ rispetto al carbone e al petrolio.",
+      correct: "Vero",
+      explanation: "Vero: il metano ha il più alto rapporto idrogeno/carbonio tra i combustibili fossili, generando circa il 25-30% di CO₂ in meno del petrolio."
+    },
+    {
+      id: "R6",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Cosa si intende per 'recupero primario' in un pozzo petrolifero?",
+      options: [
+        "La risalita spontanea del petrolio spinto dalla pressione naturale del giacimento",
+        "L'iniezione di vapore ad altissima pressione per sciogliere il bitume",
+        "La pulizia delle spiagge dopo un incidente navale",
+        "Il riciclo delle bottiglie di plastica PET"
+      ],
+      correct: "La risalita spontanea del petrolio spinto dalla pressione naturale del giacimento",
+      explanation: "Nella fase primaria il petrolio risale naturalmente grazie alla pressione del gas e dell'acqua presenti nella trappola."
+    },
+    {
+      id: "R7",
+      type: "match",
+      typeLabel: "Collega gli Elementi",
+      question: "Abbina ciascuna roccia al suo ruolo nel sistema petrolifero:",
+      pairs: [
+        { left: "Roccia madre", right: "Roccia ricca di sostanza organica dove nasce il petrolio" },
+        { left: "Roccia serbatoio", right: "Roccia porosa e permeabile che ospita gli idrocarburi" },
+        { left: "Roccia copertura", right: "Strato impermeabile che impedisce la dispersione in superficie" }
+      ],
+      explanation: "La roccia madre genera gli idrocarburi, quella serbatoio li immagazzina e quella di copertura li intrappola."
+    },
+    {
+      id: "R8",
+      type: "vf",
+      typeLabel: "Vero o Falso",
+      question: "Gli oleodotti possono essere posati soltanto sopra il terreno e mai sui fondali marini.",
+      correct: "Falso",
+      explanation: "Falso: esistono grandi condotte sottomarine (sealines) che collegano giacimenti offshore e continenti attraverso i fondali marini."
+    },
+    {
+      id: "R9",
+      type: "mc",
+      typeLabel: "Scelta Multipla",
+      question: "Quale gravissimo danno provoca lo sversamento di petrolio greggio in mare (marea nera)?",
+      options: [
+        "Forma una pellicola impermeabile che blocca ossigeno e luce, soffocando fauna e flora marina",
+        "Rende l'acqua marina immediatamente potabile",
+        "Accelera la crescita dei coralli tropicali",
+        "Abbassa istantaneamente la temperatura degli oceani di 10 °C"
+      ],
+      correct: "Forma una pellicola impermeabile che blocca ossigeno e luce, soffocando fauna e flora marina",
+      explanation: "Il greggio galleggia creando una barriera tossica che impedisce gli scambi gassosi e impregna il piumaggio degli uccelli marini."
+    },
+    {
+      id: "R10",
+      type: "timeline",
+      typeLabel: "Linea Temporale • Storia dell'Industria Petrolifera",
+      question: "Ordina cronologicamente queste tappe storiche legate al petrolio:",
+      correctOrder: [
+        "Uso nell'antichità del bitume affiorante per impermeabilizzare navi e mura",
+        "Perforazione del primo pozzo petrolifero moderno di Edwin Drake (1859)",
+        "Diffusione dell'automobile e boom della benzina nel XX secolo",
+        "Sviluppo delle tecnologie di transizione energetica e decarbonizzazione"
+      ],
+      explanation: "Dall'uso antico del bitume si passa al primo pozzo moderno del 1859, poi al boom dell'auto nel '900 fino all'attuale transizione ecologica."
+    }
+  ]
+};
+
+// ============================================================================
+// STATO DELL'APPLICAZIONE
+// ============================================================================
+let state = {
+  resolution: "classic", // "classic" (10 domande) | "triple" (30 domande: 10 left, 10 center, 10 right)
+  hasStartedOnce: false,
+  inFinalPages: false, // true quando l'utente passa alle ultime 2 pagine (Risposte e Ringraziamenti)
+  finalPageIndex: 0,   // 0 = Riepilogo Risposte, 1 = Ringraziamenti (in modalità classica)
+  zones: {
+    left:   { index: 0, answers: {}, timelineOrders: {} },
+    center: { index: 0, answers: {}, timelineOrders: {} },
+    right:  { index: 0, answers: {}, timelineOrders: {} }
+  }
+};
+
+// Mescola in modo deterministico le opzioni delle timeline all'avvio
+function initTimelineOrders() {
+  ["left", "center", "right"].forEach(zoneKey => {
+    questionsDB[zoneKey].forEach((q, idx) => {
+      if (q.type === "timeline") {
+        // Crea un ordine iniziale mescolato (diverso da quello corretto)
+        const arr = [...q.correctOrder];
+        const shifted = [arr[2], arr[0], arr[3], arr[1]];
+        state.zones[zoneKey].timelineOrders[idx] = shifted;
+      }
+    });
+  });
+}
+
+initTimelineOrders();
+
+// ============================================================================
+// SELEZIONE RISOLUZIONE & NAVIGAZIONE HOME
+// ============================================================================
+function selectResolution(mode) {
+  state.resolution = mode;
+  document.getElementById("btn-mode-classic").classList.toggle("active", mode === "classic");
+  document.getElementById("btn-mode-triple").classList.toggle("active", mode === "triple");
+
+  const badge = document.getElementById("header-mode-badge");
+  if (mode === "classic") {
+    badge.innerHTML = 'Risoluzione: <strong>Classica (10 Domande)</strong>';
+    document.body.classList.remove("triple-mode");
+  } else {
+    badge.innerHTML = 'Risoluzione: <strong>5760 × 1080 (3 Schermi • 30 Domande)</strong>';
+    document.body.classList.add("triple-mode");
+  }
+}
+
+function startQuizFresh() {
+  state.hasStartedOnce = true;
+  state.inFinalPages = false;
+  state.finalPageIndex = 0;
+  state.zones = {
+    left:   { index: 0, answers: {}, timelineOrders: {} },
+    center: { index: 0, answers: {}, timelineOrders: {} },
+    right:  { index: 0, answers: {}, timelineOrders: {} }
+  };
+  initTimelineOrders();
+  enterQuizView();
+}
+
+function continueQuiz() {
+  enterQuizView();
+}
+
+function restartQuizConfirm() {
+  startQuizFresh();
+}
+
+function enterQuizView() {
+  document.getElementById("home-view").style.display = "none";
+  document.getElementById("quiz-view").style.display = "block";
+  document.getElementById("btn-go-home").style.display = "inline-block";
+  document.getElementById("header-progress-badge").style.display = "inline-block";
+
+  const wrapper = document.getElementById("app-wrapper");
+  wrapper.classList.add("in-quiz");
+  if (state.resolution === "triple") {
+    document.body.classList.add("triple-mode");
+  } else {
+    document.body.classList.remove("triple-mode");
+  }
+
+  renderQuiz();
+}
+
+function returnToHome() {
+  document.getElementById("quiz-view").style.display = "none";
+  document.getElementById("home-view").style.display = "flex";
+  document.getElementById("btn-go-home").style.display = "none";
+  document.getElementById("header-progress-badge").style.display = "none";
+
+  const wrapper = document.getElementById("app-wrapper");
+  wrapper.classList.remove("in-quiz");
+
+  // Dopo che l'utente ha cliccato "Torna alla Home", scambia START QUIZ con Continua / Ricomincia
+  if (state.hasStartedOnce) {
+    document.getElementById("btn-first-start").style.display = "none";
+    document.getElementById("resume-controls").style.display = "grid";
+  }
+}
+
+// ============================================================================
+// CONTEGGIO RISPOSTE GLOBALI
+// ============================================================================
+function getStats() {
+  const activeZones = state.resolution === "triple" ? ["left", "center", "right"] : ["left"];
+  let total = activeZones.length * 10;
+  let answered = 0;
+  let correct = 0;
+  let wrong = 0;
+
+  activeZones.forEach(z => {
+    const ansMap = state.zones[z].answers;
+    Object.values(ansMap).forEach(entry => {
+      answered++;
+      if (entry.isCorrect) correct++;
+      else wrong++;
+    });
+  });
+
+  return { total, answered, correct, wrong, activeZones };
+}
+
+function updateGlobalHeader() {
+  const stats = getStats();
+  document.getElementById("global-answered-count").textContent = `${stats.answered}/${stats.total}`;
+}
+
+// ============================================================================
+// RENDERING PRINCIPALE DEL QUIZ
+// ============================================================================
+function renderQuiz() {
+  updateGlobalHeader();
+  const container = document.getElementById("quiz-view");
+
+  if (state.inFinalPages) {
+    renderFinalPages(container);
+    return;
+  }
+
+  if (state.resolution === "classic") {
+    container.innerHTML = `
+      <div class="single-screen-container">
+        ${renderZoneHTML("left", "Schermo Principale", false)}
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="triple-screen-grid">
+        ${renderZoneHTML("left", "Schermo Sinistro • Sezione 1", false)}
+        ${renderZoneHTML("center", "Schermo Centrale • Sezione 2", true)}
+        ${renderZoneHTML("right", "Schermo Destro • Sezione 3", false)}
+      </div>
+    `;
+  }
+}
+
+function renderZoneHTML(zoneKey, zoneTitle, isCenter) {
+  const zState = state.zones[zoneKey];
+  const idx = zState.index;
+  const q = questionsDB[zoneKey][idx];
+  const savedAns = zState.answers[idx];
+  const answeredCount = Object.keys(zState.answers).length;
+  const progressPct = (answeredCount / 10) * 100;
+  const stats = getStats();
+
+  // Contenuto visivo extra per lo schermo centrale
+  let centerImgBlock = "";
+  if (isCenter) {
+    const vis = centerVisuals[idx];
+    centerImgBlock = `
+      <div class="center-illustration-box">
+        <div class="center-illustration-caption">
+          <h4>Schema Visivo • Pagina ${idx + 1}</h4>
+          <p><strong>${vis.title}:</strong> ${vis.desc}</p>
+        </div>
+        <div class="center-illustration-svg">
+          ${vis.svg}
+        </div>
+      </div>
+    `;
+  }
+
+  // Costruzione interfaccia specifica per tipo di domanda
+  let interactionHTML = "";
+
+  if (q.type === "vf") {
+    interactionHTML = `
+      <div class="options-list vf-grid">
+        ${["Vero", "Falso"].map(opt => {
+          let cls = "opt-btn";
+          if (savedAns) {
+            if (opt === q.correct) cls += " selected-correct";
+            else if (opt === savedAns.userChoice) cls += " selected-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" ${savedAns ? "disabled" : ""}
+              onclick="submitSingleChoice('${zoneKey}', ${idx}, '${opt}')">
+              ${opt === "Vero" ? "✅ VERO" : "❌ FALSO"}
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (q.type === "mc") {
+    interactionHTML = `
+      <div class="options-list">
+        ${q.options.map((opt, oIdx) => {
+          let cls = "opt-btn";
+          if (savedAns) {
+            if (opt === q.correct) cls += " selected-correct";
+            else if (opt === savedAns.userChoice) cls += " selected-wrong";
+          }
+          const safeOpt = opt.replace(/'/g, "\'");
+          return `
+            <button type="button" class="${cls}" ${savedAns ? "disabled" : ""}
+              onclick="submitSingleChoice('${zoneKey}', ${idx}, '${safeOpt}')">
+              <strong style="color:var(--accent-gold);">${String.fromCharCode(65 + oIdx)}.</strong>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (q.type === "match") {
+    const rightOptions = [...q.pairs.map(p => p.right)].sort();
+    interactionHTML = `
+      <div class="match-list">
+        ${q.pairs.map((pair, pIdx) => {
+          const prevVal = savedAns ? savedAns.userChoice[pIdx] : "";
+          return `
+            <div class="match-row">
+              <div class="match-left">${pair.left}</div>
+              <select class="match-select" id="match-${zoneKey}-${idx}-${pIdx}" ${savedAns ? "disabled" : ""}>
+                <option value="">-- Seleziona abbinamento --</option>
+                ${rightOptions.map(ro => `
+                  <option value="${ro}" ${prevVal === ro ? "selected" : ""}>${ro}</option>
+                `).join("")}
+              </select>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      ${!savedAns ? `<button type="button" class="btn-confirm-complex" onclick="submitMatch('${zoneKey}', ${idx})">Conferma Collegamenti ✓</button>` : ""}
+    `;
+  } else if (q.type === "timeline") {
+    const currentOrder = savedAns ? savedAns.userChoice : zState.timelineOrders[idx];
+    interactionHTML = `
+      <div class="timeline-list">
+        ${currentOrder.map((stepText, sIdx) => `
+          <div class="timeline-item">
+            <span class="timeline-step-num">${sIdx + 1}</span>
+            <span class="timeline-text">${stepText}</span>
+            ${!savedAns ? `
+              <div class="timeline-arrows">
+                <button type="button" class="arrow-btn" title="Sposta su" onclick="moveTimelineItem('${zoneKey}', ${idx}, ${sIdx}, -1)">▲</button>
+                <button type="button" class="arrow-btn" title="Sposta giù" onclick="moveTimelineItem('${zoneKey}', ${idx}, ${sIdx}, 1)">▼</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      </div>
+      ${!savedAns ? `<button type="button" class="btn-confirm-complex" onclick="submitTimeline('${zoneKey}', ${idx})">Conferma Ordine Temporale ✓</button>` : ""}
+    `;
+  }
+
+  // Feedback immediato se già risposta
+  let feedbackHTML = "";
+  if (savedAns) {
+    feedbackHTML = `
+      <div class="feedback-banner ${savedAns.isCorrect ? "ok" : "ko"}">
+        ${savedAns.isCorrect ? "🎉 Risposta Esatta!" : "⚠️ Risposta Errata."} ${q.explanation}
+      </div>
+    `;
+  }
+
+  // Pulsante per accedere alle 2 pagine finali quando tutte le domande sono state completate
+  const allCompleted = stats.answered === stats.total;
+  const finishBtnHTML = allCompleted
+    ? `<button type="button" class="btn-finish-all" onclick="openFinalPages()">📊 Vai al Riepilogo Risposte</button>`
+    : `<span style="font-size:0.85rem; color:var(--text-muted);">Rispondi per avanzare automaticamente</span>`;
+
+  return `
+    <div class="monitor-zone ${isCenter ? "center-monitor" : ""}">
+      <div>
+        <div class="zone-header">
+          <span class="zone-tag">${zoneTitle}</span>
+          <span class="page-counter">Pagina ${idx + 1} di 10</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${progressPct}%"></div>
+        </div>
+        ${centerImgBlock}
+      </div>
+
+      <div class="question-card">
+        <div>
+          <span class="q-type-badge">${q.typeLabel}</span>
+          <div class="q-text">${q.question}</div>
+          ${interactionHTML}
+          ${feedbackHTML}
+        </div>
+
+        <div class="zone-footer">
+          <button type="button" class="btn-nav" ${idx === 0 ? "disabled" : ""} onclick="changeZonePage('${zoneKey}', -1)">
+            ← Pagina Precedente
+          </button>
+          ${finishBtnHTML}
+          <button type="button" class="btn-nav" ${idx === 9 ? "disabled" : ""} onclick="changeZonePage('${zoneKey}', 1)">
+            Pagina Successiva →
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// LOGICA DI RISPOSTA E AVANZAMENTO INDIPENDENTE PER SINGOLO SCHERMO
+// ============================================================================
+function handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, userChoice) {
+  state.zones[zoneKey].answers[qIdx] = {
+    isCorrect,
+    userChoice
+  };
+
+  // Aggiorna subito la grafica della domanda corrente per mostrare esito verde/rosso
+  renderQuiz();
+
+  // Dopo un breve istante per leggere l'esito, avanza SOLO questo schermo alla pagina successiva
+  setTimeout(() => {
+    if (state.inFinalPages) return;
+    if (state.zones[zoneKey].index === qIdx) {
+      if (qIdx < 9) {
+        state.zones[zoneKey].index = qIdx + 1;
+        renderQuiz();
+      } else {
+        // Se tutte le domande attive sono state completate, porta alle 2 pagine finali
+        const stats = getStats();
+        if (stats.answered === stats.total) {
+          openFinalPages();
+        }
+      }
+    }
+  }, 1150);
+}
+
+function submitSingleChoice(zoneKey, qIdx, chosenValue) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const q = questionsDB[zoneKey][qIdx];
+  const isCorrect = chosenValue === q.correct;
+  handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, chosenValue);
+}
+
+function submitMatch(zoneKey, qIdx) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const q = questionsDB[zoneKey][qIdx];
+  const userSelections = [];
+  let allSelected = true;
+
+  q.pairs.forEach((_, pIdx) => {
+    const sel = document.getElementById(`match-${zoneKey}-${qIdx}-${pIdx}`);
+    if (!sel || !sel.value) allSelected = false;
+    userSelections.push(sel ? sel.value : "");
+  });
+
+  if (!allSelected) {
+    alert("Completa tutti gli abbinamenti prima di confermare!");
+    return;
+  }
+
+  const isCorrect = q.pairs.every((pair, pIdx) => userSelections[pIdx] === pair.right);
+  handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, userSelections);
+}
+
+function moveTimelineItem(zoneKey, qIdx, itemIdx, direction) {
+  const arr = state.zones[zoneKey].timelineOrders[qIdx];
+  const targetIdx = itemIdx + direction;
+  if (targetIdx < 0 || targetIdx >= arr.length) return;
+  const temp = arr[itemIdx];
+  arr[itemIdx] = arr[targetIdx];
+  arr[targetIdx] = temp;
+  renderQuiz();
+}
+
+function submitTimeline(zoneKey, qIdx) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const q = questionsDB[zoneKey][qIdx];
+  const currentOrder = [...state.zones[zoneKey].timelineOrders[qIdx]];
+  const isCorrect = q.correctOrder.every((val, i) => currentOrder[i] === val);
+  handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, currentOrder);
+}
+
+function changeZonePage(zoneKey, delta) {
+  const next = state.zones[zoneKey].index + delta;
+  if (next >= 0 && next <= 9) {
+    state.zones[zoneKey].index = next;
+    renderQuiz();
+  }
+}
+
+// ============================================================================
+// ULTIME DUE PAGINE FINALI: RIEPILOGO RISPOSTE & RINGRAZIAMENTI
+// ============================================================================
+function openFinalPages() {
+  state.inFinalPages = true;
+  state.finalPageIndex = 0;
+  renderQuiz();
+}
+
+function renderFinalPages(container) {
+  const stats = getStats();
+
+  // Costruisce la lista dettagliata delle risposte
+  let reviewItemsHTML = "";
+  const zoneNames = { left: "Schermo Sinistro", center: "Schermo Centrale", right: "Schermo Destro" };
+
+  stats.activeZones.forEach(zKey => {
+    questionsDB[zKey].forEach((q, idx) => {
+      const ans = state.zones[zKey].answers[idx];
+      const statusClass = ans ? (ans.isCorrect ? "ok" : "ko") : "";
+      const badge = ans
+        ? (ans.isCorrect ? "✅ Corretta" : "❌ Errata")
+        : "⚪ Non risposta";
+      const prefix = state.resolution === "triple" ? `[${zoneNames[zKey]} • Pag. ${idx + 1}] ` : `[Pagina ${idx + 1}] `;
+
+      reviewItemsHTML += `
+        <div class="review-item ${statusClass}">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <strong>${prefix}${q.question}</strong>
+            <span style="flex-shrink:0; margin-left:10px; font-weight:700;">${badge}</span>
+          </div>
+          <div style="color:var(--text-muted); font-size:0.85rem;">${q.explanation}</div>
+        </div>
+      `;
+    });
+  });
+
+  const reviewBoxHTML = `
+    <div class="final-screen-box">
+      <div>
+        <div class="zone-header">
+          <span class="zone-tag">Pagina Finale 1 di 2 • Verifica Risultati</span>
+          <span class="page-counter">Esito Completo</span>
+        </div>
+        <h2 style="font-size:1.7rem; color:#ffffff;">Riepilogo Risposte Corrette ed Errate</h2>
+        <div class="score-summary-bar">
+          <div class="score-pill good"><span class="num">${stats.correct}</span><span>Corrette</span></div>
+          <div class="score-pill bad"><span class="num">${stats.wrong}</span><span>Errate</span></div>
+          <div class="score-pill tot"><span class="num">${stats.correct}/${stats.total}</span><span>Punteggio Finale</span></div>
+        </div>
+      </div>
+
+      <div class="review-scroll">
+        ${reviewItemsHTML}
+      </div>
+
+      <div class="zone-footer">
+        <button type="button" class="btn-nav" onclick="backToQuestionsFromFinal()">← Torna alle Domande</button>
+        ${state.resolution === "classic"
+          ? `<button type="button" class="btn-start" style="width:auto; padding:12px 24px; font-size:1rem;" onclick="switchClassicFinalPage(1)">Vai ai Ringraziamenti →</button>`
+          : `<span style="color:var(--accent-gold); font-weight:700;">Verifica completata</span>`
+        }
+      </div>
+    </div>
+  `;
+
+  const thanksBoxHTML = `
+    <div class="final-screen-box">
+      <div class="zone-header">
+        <span class="zone-tag">Pagina Finale 2 di 2 • Conclusione</span>
+        <span class="page-counter">Grazie!</span>
+      </div>
+
+      <div class="thanks-center">
+        <div style="font-size:4rem; margin-bottom:14px;">🏆🛢️⚡</div>
+        <h2>Grazie per aver completato il Quiz!</h2>
+        <p>
+          Presentazione e percorso interattivo su <strong>Petrolio e Gas Naturale</strong> realizzati da <strong>Benny Salvino</strong>.<br>
+          Hai totalizzato <strong>${stats.correct} risposte corrette su ${stats.total}</strong>.
+        </p>
+        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+          ${state.resolution === "classic"
+            ? `<button type="button" class="btn-nav" onclick="switchClassicFinalPage(0)">← Rivedi Risposte</button>`
+            : ""
+          }
+          <button type="button" class="btn-start" style="width:auto; padding:14px 28px;" onclick="returnToHome()">
+            🏠 Torna alla Home Page
+          </button>
+        </div>
+      </div>
+
+      <div class="zone-footer">
+        <span style="color:var(--text-muted); font-size:0.88rem;">Energia & Idrocarburi • Edizione Interattiva</span>
+        <span style="color:var(--accent-gold); font-size:0.88rem; font-weight:700;">Benny Salvino</span>
+      </div>
+    </div>
+  `;
+
+  if (state.resolution === "classic") {
+    container.innerHTML = `
+      <div class="single-screen-container">
+        ${state.finalPageIndex === 0 ? reviewBoxHTML : thanksBoxHTML}
+      </div>
+    `;
+  } else {
+    // Nella modalità 5760x1080 mostra Riepilogo Risposte a sinistra/centro e Ringraziamenti a destra
+    container.innerHTML = `
+      <div class="triple-screen-grid">
+        <div class="monitor-zone" style="grid-column: span 2;">
+          ${reviewBoxHTML}
+        </div>
+        <div class="monitor-zone">
+          ${thanksBoxHTML}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function switchClassicFinalPage(pageIdx) {
+  state.finalPageIndex = pageIdx;
+  renderQuiz();
+}
+
+function backToQuestionsFromFinal() {
+  state.inFinalPages = false;
+  renderQuiz();
+}
+</script>
+</body>
+</html>
