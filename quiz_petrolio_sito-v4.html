@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petrolio, Carbone e Gas Naturale — Quiz Interattivo</title>
+<style>
+  :root {
+    --bg-dark: #0b111e;
+    --bg-panel: #131c2e;
+    --bg-card: #1a263e;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --accent-gold: #f59e0b;
+    --accent-gold-hover: #d97706;
+    --accent-blue: #38bdf8;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Modalità Triplo Schermo 5760x1080 */
+  body.triple-mode {
+    overflow-x: auto;
+  }
+
+  body.triple-mode #app-wrapper.in-quiz {
+    width: 5760px;
+    height: 1080px;
+    min-height: 1080px;
+    max-height: 1080px;
+    overflow: hidden;
+  }
+
+  /* Quando è attivo il fullscreen sui 3 schermi: tutti e 3 visibili in 1 schermo senza scroll */
+  body.triple-mode.is-fullscreen {
+    overflow: hidden !important;
+  }
+
+  body.triple-mode.is-fullscreen #app-wrapper.in-quiz {
+    width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  body.triple-mode.is-fullscreen .triple-screen-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    height: calc(100vh - 68px) !important;
+  }
+
+  body.triple-mode.is-fullscreen .monitor-zone {
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 14px 16px !important;
+  }
+
+  body.triple-mode.is-fullscreen .question-card {
+    padding: 16px 18px !important;
+  }
+
+  body.triple-mode.is-fullscreen .q-text {
+    font-size: 1.02rem !important;
+    margin-bottom: 12px !important;
+  }
+
+  body.triple-mode.is-fullscreen .opt-btn {
+    padding: 10px 12px !important;
+    font-size: 0.9rem !important;
+  }
+
+  body.triple-mode.is-fullscreen .center-illustration-box {
+    height: 130px !important;
+    padding: 10px 14px !important;
+  }
+
+  /* Barra superiore globale */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    background: rgba(11, 17, 30, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    height: 68px;
+    flex-shrink: 0;
+    gap: 14px;
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--accent-gold);
+    white-space: nowrap;
+  }
+
+  .btn-admin-header {
+    background: rgba(245, 158, 11, 0.14);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  .btn-admin-header:hover {
+    background: rgba(245, 158, 11, 0.28);
+    color: #ffffff;
+  }
+
+  .btn-fullscreen-header {
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  .btn-fullscreen-header:hover {
+    background: rgba(56, 189, 248, 0.28);
+    color: #ffffff;
+  }
+
+  .btn-fullscreen-header.active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--accent-emerald);
+    color: #a7f3d0;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-pill strong {
+    color: var(--text-main);
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .btn-home {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 8px 15px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-home:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .screen-jump-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+
+  .btn-jump {
+    background: var(--bg-card);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    border-radius: 7px;
+  }
+
+  .btn-jump:hover {
+    background: rgba(56, 189, 248, 0.18);
+  }
+
+  /* Pannello Modalità Admin nella Home */
+  .admin-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 16, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .admin-panel-overlay.open {
+    display: flex;
+  }
+
+  .admin-modal {
+    width: 100%;
+    max-width: 660px;
+    background: var(--bg-panel);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 22px;
+    padding: 28px 32px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+  }
+
+  .admin-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .admin-modal-header h3 {
+    font-size: 1.35rem;
+    color: var(--accent-gold);
+  }
+
+  .admin-close-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    border-radius: 8px;
+  }
+
+  .admin-desc {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .admin-model-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 600px) {
+    .admin-model-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .admin-model-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .admin-model-card.selected {
+    border-color: var(--accent-gold);
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .admin-model-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .admin-model-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* HOME PAGE */
+  #home-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+
+  .home-container {
+    width: 100%;
+    max-width: 1120px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 36px;
+  }
+
+  @media (max-width: 900px) {
+    .home-container {
+      grid-template-columns: 1fr;
+      padding: 24px;
+    }
+    .brand-title span:last-child {
+      display: none;
+    }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--accent-gold);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-size: 2.35rem;
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  .presenter-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+
+  .presenter-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-gold);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .presenter-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #ffffff;
+    user-select: none;
+  }
+
+  .presenter-sub {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .topic-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-main);
+  }
+
+  .topic-card.full-span {
+    grid-column: span 2;
+    justify-content: center;
+  }
+
+  .topic-icon {
+    font-size: 1.25rem;
+  }
+
+  .home-right {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .visual-banner {
+    width: 100%;
+    height: 170px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 65%, #090d16 100%);
+    border: 1px solid var(--border-subtle);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mode-selector-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .mode-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .mode-btn {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 14px 12px;
+    border-radius: 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mode-btn.active {
+    border-color: var(--accent-gold);
+    background: rgba(245, 158, 11, 0.12);
+    color: #ffffff;
+  }
+
+  .mode-btn-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .mode-btn-sub {
+    font-size: 0.78rem;
+    opacity: 0.85;
+  }
+
+  .start-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .btn-start {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-gold) 0%, #ea580c 100%);
+    color: #0b111e;
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 16px 24px;
+    border-radius: 14px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.45);
+  }
+
+  .resume-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-continue {
+    background: var(--accent-emerald);
+    color: #06281e;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 16px 18px;
+    border-radius: 14px;
+  }
+
+  .btn-continue:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-restart {
+    background: rgba(244, 63, 94, 0.16);
+    border: 2px solid var(--accent-rose);
+    color: #fecdd3;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 16px 18px;
+    border-radius: 14px;
+  }
+
+  .btn-restart:hover {
+    background: var(--accent-rose);
+    color: #ffffff;
+  }
+
+  /* AREA QUIZ */
+  #quiz-view {
+    display: none;
+    flex: 1;
+    width: 100%;
+  }
+
+  .single-screen-container {
+    max-width: 980px;
+    margin: 24px auto;
+    padding: 0 20px;
+    width: 100%;
+  }
+
+  .triple-screen-grid {
+    display: grid;
+    grid-template-columns: 1920px 1920px 1920px;
+    width: 5760px;
+    height: calc(1080px - 68px);
+  }
+
+  .monitor-zone {
+    height: 100%;
+    padding: 24px 40px;
+    border-right: 2px dashed rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .monitor-zone:last-child {
+    border-right: none;
+  }
+
+  .monitor-zone.center-monitor {
+    background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.06), transparent 70%);
+  }
+
+  .zone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .zone-tag {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-blue);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 5px 12px;
+    border-radius: 8px;
+  }
+
+  .page-counter {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-blue));
+    transition: width 0.35s ease;
+  }
+
+  .center-illustration-box {
+    width: 100%;
+    height: 195px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 26px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .center-illustration-caption {
+    max-width: 56%;
+    z-index: 2;
+  }
+
+  .center-illustration-caption h4 {
+    color: var(--accent-gold);
+    font-size: 0.98rem;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .center-illustration-caption p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .center-illustration-svg {
+    width: 41%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .question-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 24px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+  }
+
+  .q-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .q-meta-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--accent-gold);
+  }
+
+  .q-topic-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+
+  .btn-skip-question {
+    background: rgba(245, 158, 11, 0.12);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-skip-question:hover:not(:disabled) {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: var(--accent-gold);
+    color: #ffffff;
+  }
+
+  .btn-skip-question.is-skipped {
+    background: rgba(148, 163, 184, 0.18);
+    border-color: rgba(148, 163, 184, 0.45);
+    color: #cbd5e1;
+  }
+
+  .q-text {
+    font-size: 1.26rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #ffffff;
+    margin-bottom: 18px;
+  }
+
+  .options-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .options-list.vf-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .opt-btn {
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 15px 18px;
+    border-radius: 14px;
+    font-size: 1.02rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .options-list.vf-grid .opt-btn {
+    justify-content: center;
+    font-size: 1.18rem;
+    font-weight: 800;
+    padding: 22px;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    background: rgba(245, 158, 11, 0.12);
+    transform: translateY(-2px);
+  }
+
+  .opt-btn.selected-correct {
+    border-color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.2);
+    color: #ffffff;
+  }
+
+  .opt-btn.selected-wrong {
+    border-color: var(--accent-rose);
+    background: rgba(244, 63, 94, 0.2);
+    color: #ffffff;
+  }
+
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .match-left {
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+
+  .match-select {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    border: 1px solid var(--accent-blue);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.93rem;
+    width: 100%;
+  }
+
+  .timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .timeline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 11px 16px;
+    border-radius: 12px;
+    gap: 12px;
+  }
+
+  .timeline-step-num {
+    background: var(--accent-gold);
+    color: #0b111e;
+    font-weight: 800;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+  }
+
+  .timeline-text {
+    flex: 1;
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .timeline-arrows {
+    display: flex;
+    gap: 6px;
+  }
+
+  .arrow-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arrow-btn:hover:not(:disabled) {
+    background: var(--accent-blue);
+    color: #0b111e;
+  }
+
+  .btn-confirm-complex {
+    margin-top: 14px;
+    background: var(--accent-blue);
+    color: #0b111e;
+    padding: 12px 20px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    border-radius: 12px;
+    align-self: flex-end;
+  }
+
+  .btn-confirm-complex:hover {
+    filter: brightness(1.1);
+  }
+
+  .feedback-banner {
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+
+  .feedback-banner.ok {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid var(--accent-emerald);
+    color: #a7f3d0;
+  }
+
+  .feedback-banner.ko {
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid var(--accent-rose);
+    color: #fecdd3;
+  }
+
+  .feedback-banner.skip {
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    color: #e2e8f0;
+  }
+
+  .zone-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .footer-center-slot {
+    min-width: 140px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .btn-nav {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .btn-nav:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .btn-nav:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .btn-termina-quiz {
+    background: linear-gradient(135deg, var(--accent-emerald), #059669);
+    color: #ffffff;
+    padding: 10px 20px;
+    font-size: 0.94rem;
+    font-weight: 800;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-termina-quiz:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .final-screen-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .score-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .score-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .score-pill .num {
+    font-size: 1.7rem;
+    font-weight: 800;
+    display: block;
+  }
+
+  .score-pill.good .num { color: var(--accent-emerald); }
+  .score-pill.bad .num { color: var(--accent-rose); }
+  .score-pill.skipped .num { color: var(--accent-blue); }
+  .score-pill.tot .num { color: var(--accent-gold); }
+
+  .review-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    max-height: 460px;
+  }
+
+  .review-item {
+    background: var(--bg-card);
+    border-left: 4px solid var(--text-muted);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  .review-item.ok { border-left-color: var(--accent-emerald); }
+  .review-item.ko { border-left-color: var(--accent-rose); }
+  .review-item.skip { border-left-color: var(--accent-blue); }
+
+  .thanks-center {
+    text-align: center;
+    margin: auto 0;
+    padding: 20px;
+  }
+
+  .thanks-center h2 {
+    font-size: 2.2rem;
+    color: var(--accent-gold);
+    margin-bottom: 14px;
+  }
+
+  .thanks-center p {
+    font-size: 1.12rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 28px auto;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div id="app-wrapper">
+  <!-- BARRA SUPERIORE -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <div class="brand-title">
+        <span>🛢️</span>
+        <span>ENERGIA & IDROCARBURI</span>
+      </div>
+      <button type="button" class="btn-admin-header" id="btn-admin-mode" onclick="openAdminModal()">
+        🛠️ Modalità Admin
+      </button>
+      <button type="button" class="btn-fullscreen-header" id="btn-fullscreen-toggle" style="display:none;" onclick="toggleQuizFullscreen()">
+        ⛶ Tutto Schermo
+      </button>
+    </div>
+
+    <div class="top-actions">
+      <div class="screen-jump-group" id="triple-jump-controls" style="display:none;">
+        <button type="button" class="btn-jump" onclick="scrollTripleTo(0)">Schermo 1</button>
+        <button type="button" class="btn-jump" onclick="scrollTripleTo(1920)">Schermo 2</button>
+        <button type="button" class="btn-jump" onclick="scrollTripleTo(3840)">Schermo 3</button>
+      </div>
+      <span class="badge-pill" id="header-mode-badge">Modello: <strong>Modello 1 (Completo)</strong> • <strong>Classica (15)</strong></span>
+      <span class="badge-pill" id="header-progress-badge" style="display:none;">Gestite: <strong id="global-answered-count">0/15</strong></span>
+      <button type="button" class="btn-home" id="btn-go-home" style="display:none;" onclick="returnToHome()">🏠 Torna alla Home</button>
+    </div>
+  </header>
+
+  <!-- MODAL MODALITÀ ADMIN -->
+  <div class="admin-panel-overlay" id="admin-modal-overlay">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3>🛠️ Modalità Admin — Selezione Modelli Quiz</h3>
+        <button type="button" class="admin-close-btn" onclick="closeAdminModal()">✕ Chiudi</button>
+      </div>
+      <p class="admin-desc">
+        Scegli uno dei <strong>3 modelli</strong> oppure <strong>Casuale</strong> (che pesca e mescola liberamente tra tutti i modelli su 3 argomenti: max 5 domande per argomento su 1 schermo, oppure 15 per argomento sui 3 schermi).
+      </p>
+
+      <div class="admin-model-grid">
+        <button type="button" class="admin-model-card selected" id="admin-opt-model1" onclick="chooseAdminModel('model1')">
+          <span class="admin-model-title">📘 Modello 1 — Completo Bilanciato</span>
+          <span class="admin-model-sub">Mix bilanciato tra Vero/Falso, Scelta Multipla, Collegamenti e Linee Temporali.</span>
+        </button>
+        <button type="button" class="admin-model-card" id="admin-opt-model2" onclick="chooseAdminModel('model2')">
+          <span class="admin-model-title">📗 Modello 2 — Analisi e Processi</span>
+          <span class="admin-model-sub">Focus su processi industriali, distillazione, trasformazione e sicurezza.</span>
+        </button>
+        <button type="button" class="admin-model-card" id="admin-opt-model3" onclick="chooseAdminModel('model3')">
+          <span class="admin-model-title">📙 Modello 3 — Geologia e Impatto</span>
+          <span class="admin-model-sub">Focus su rocce, giacimenti, GNL, emissioni e transizione energetica.</span>
+        </button>
+        <button type="button" class="admin-model-card" id="admin-opt-random" onclick="chooseAdminModel('random')">
+          <span class="admin-model-title">🎲 Casuale (Tutti i 3 Modelli)</span>
+          <span class="admin-model-sub">Mischia domande e tipi (anche tutto Vero/Falso o altro) su 3 argomenti.</span>
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn-home" onclick="closeAdminModal()">Annulla</button>
+        <button type="button" class="btn-start" style="width:auto; padding:11px 22px; font-size:1rem;" onclick="applyAdminSelection()">
+          Applica Modello ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME PAGE -->
+  <main id="home-view">
+    <div class="home-container">
+      <div class="home-left">
+        <span class="hero-tag">Progetto Didattico • Petrolio, Carbone e Gas Naturale</span>
+        <h1 class="hero-title">Petrolio, Carbone e Gas Naturale: Dal Giacimento all'Energia</h1>
+        <p class="hero-desc">
+          Percorso interattivo su 15 domande (o 45 su triplo schermo) dedicato a petrolio, carbone e gas naturale, con Vero o Falso, Scelta Multipla, Collegamenti e Linee Temporali.
+        </p>
+
+        <div class="presenter-box">
+          <div class="presenter-label">Presentazione a cura di</div>
+          <div class="presenter-name">Benny Salvino</div>
+          <div class="presenter-sub">Classe 3ª Media • Approfondimento Scientifico-Tecnologico</div>
+        </div>
+
+        <div class="topic-grid">
+          <div class="topic-card"><span class="topic-icon">1️⃣</span><span>Petrolio: Origine e Rocce</span></div>
+          <div class="topic-card"><span class="topic-icon">2️⃣</span><span>Petrolio: Estrazione e Raffinazione</span></div>
+          <div class="topic-card"><span class="topic-icon">3️⃣</span><span>Carbone: Formazione e Tipi</span></div>
+          <div class="topic-card"><span class="topic-icon">4️⃣</span><span>Carbone: Uso e Impatto</span></div>
+          <div class="topic-card full-span"><span class="topic-icon">5️⃣</span><span>Gas Naturale: Metano, GNL e Reti</span></div>
+        </div>
+      </div>
+
+      <div class="home-right">
+        <div>
+          <div class="visual-banner">
+            <svg width="100%" height="100%" viewBox="0 0 420 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="seaGrad" x1="0" y1="115" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+              <rect width="420" height="170" fill="url(#skyGrad)"/>
+              <circle cx="340" cy="42" r="22" fill="#f59e0b" fill-opacity="0.22"/>
+              <circle cx="340" cy="42" r="12" fill="#f59e0b"/>
+              <rect x="85" y="82" width="110" height="14" rx="3" fill="#475569"/>
+              <rect x="98" y="96" width="10" height="40" fill="#334155"/>
+              <rect x="172" y="96" width="10" height="40" fill="#334155"/>
+              <polygon points="122,82 135,28 145,28 158,82" stroke="#f59e0b" stroke-width="2.5" fill="rgba(245,158,11,0.12)"/>
+              <line x1="127" y1="62" x2="153" y2="62" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="131" y1="45" x2="149" y2="45" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M185 64 C182 54, 192 48, 190 40 C197 48, 197 58, 189 64 Z" fill="#fb923c"/>
+              <line x1="188" y1="82" x2="188" y2="64" stroke="#94a3b8" stroke-width="2"/>
+              <rect x="0" y="115" width="420" height="55" fill="url(#seaGrad)"/>
+              <line x1="140" y1="82" x2="140" y2="152" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4 3"/>
+              <ellipse cx="140" cy="154" rx="58" ry="10" fill="#090d16" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="140" y="157" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">GIACIMENTO</text>
+            </svg>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <span class="mode-selector-label">Scegli Risoluzione Schermo</span>
+            <div class="mode-options">
+              <button type="button" class="mode-btn active" id="btn-mode-classic" onclick="selectResolution('classic')">
+                <span class="mode-btn-title">🖥️ Classica</span>
+                <span class="mode-btn-sub">1 Schermo • 15 Domande</span>
+              </button>
+              <button type="button" class="mode-btn" id="btn-mode-triple" onclick="selectResolution('triple')">
+                <span class="mode-btn-title">🖥️🖥️🖥️ 5760 × 1080</span>
+                <span class="mode-btn-sub">3 Schermi • 45 Domande (15/lato)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-controls" id="start-controls-area">
+          <button type="button" class="btn-start" id="btn-first-start" onclick="startQuizFresh()">
+            🚀 START QUIZ
+          </button>
+
+          <div class="resume-row" id="resume-controls" style="display:none;">
+            <button type="button" class="btn-continue" onclick="continueQuiz()">
+              ▶️ Continua il Quiz
+            </button>
+            <button type="button" class="btn-restart" onclick="startQuizFresh()">
+              🔄 Ricomincia il Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AREA QUIZ -->
+  <section id="quiz-view"></section>
+</div>
+
+<script>
+const QUESTIONS_PER_ZONE = 15;
+
+const centerVisuals = [
+  {
+    title: "1. Petrolio: Origine e Kerogene",
+    desc: "Plancton e microrganismi marini sepolti sotto i sedimenti si trasformano in kerogene e idrocarburi.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="10" y="10" width="240" height="30" rx="4" fill="#0284c7" opacity="0.4"/>
+      <text x="130" y="29" fill="#e0f2fe" font-size="11" font-weight="bold" text-anchor="middle">Bacino Marino Antico</text>
+      <rect x="10" y="44" width="240" height="32" rx="4" fill="#64748b" opacity="0.5"/>
+      <text x="130" y="64" fill="#f1f5f9" font-size="11" text-anchor="middle">Strati Sedimentari</text>
+      <rect x="10" y="80" width="240" height="60" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <ellipse cx="130" cy="112" rx="75" ry="18" fill="#090d16"/>
+      <text x="130" y="116" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Roccia Madre • 60°C - 150°C</text>
+    </svg>`
+  },
+  {
+    title: "1. Trappola Petrolifera",
+    desc: "Gas, petrolio e acqua salata si dispongono per densità sotto una roccia copertura impermeabile.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <path d="M20 130 Q130 20 240 130" stroke="#94a3b8" stroke-width="14" fill="none"/>
+      <path d="M45 130 Q130 45 215 130" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+      <path d="M85 88 Q130 62 175 88 Z" fill="#38bdf8" opacity="0.75"/>
+      <text x="130" y="83" fill="#0b111e" font-size="9" font-weight="bold" text-anchor="middle">GAS</text>
+      <text x="130" y="106" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">PETROLIO</text>
+      <text x="130" y="126" fill="#60a5fa" font-size="9" font-weight="bold" text-anchor="middle">ACQUA SALATA</text>
+    </svg>`
+  },
+  {
+    title: "1. Sistema Petrolifero",
+    desc: "Roccia madre, roccia serbatoio porosa e roccia copertura impermeabile.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="20" y="20" width="220" height="32" rx="6" fill="#334155" stroke="#38bdf8"/>
+      <text x="130" y="40" fill="#e0f2fe" font-size="10" font-weight="bold" text-anchor="middle">Roccia Copertura (Impermeabile)</text>
+      <rect x="20" y="58" width="220" height="32" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+      <text x="130" y="78" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Roccia Serbatoio (Porosa)</text>
+      <rect x="20" y="96" width="220" height="32" rx="6" fill="#0f172a" stroke="#10b981"/>
+      <text x="130" y="116" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">Roccia Madre (Organica)</text>
+    </svg>`
+  },
+  {
+    title: "2. Trivellazione e Impianto",
+    desc: "Torre Derrick, scalpello rotante e fanghi di perforazione per raggiungere il giacimento.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="105,110 124,18 136,18 155,110" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+      <line x1="112" y1="80" x2="148" y2="80" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="130" y1="18" x2="130" y2="142" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="20" y="110" width="220" height="32" fill="#334155" rx="4"/>
+      <circle cx="130" cy="140" r="6" fill="#fbbf24"/>
+    </svg>`
+  },
+  {
+    title: "2. Distillazione Frazionata",
+    desc: "Il greggio riscaldato si separa in frazioni in base alla diversa temperatura di ebollizione.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="95" y="12" width="70" height="126" rx="18" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+      <line x1="95" y1="40" x2="165" y2="40" stroke="#64748b" stroke-dasharray="4 2"/>
+      <line x1="95" y1="68" x2="165" y2="68" stroke="#64748b" stroke-dasharray="4 2"/>
+      <line x1="95" y1="96" x2="165" y2="96" stroke="#64748b" stroke-dasharray="4 2"/>
+      <text x="130" y="30" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">GAS (20°C)</text>
+      <text x="130" y="58" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">BENZINA (70°C)</text>
+      <text x="130" y="86" fill="#fb923c" font-size="9" font-weight="bold" text-anchor="middle">GASOLIO (250°C)</text>
+      <text x="130" y="122" fill="#94a3b8" font-size="9" font-weight="bold" text-anchor="middle">BITUME (350°C+)</text>
+    </svg>`
+  },
+  {
+    title: "2. Raffineria e Derivati",
+    desc: "Dal greggio si ricavano carburanti e materie prime per la petrolchimica e le materie plastiche.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="130,30 165,50 165,90 130,110 95,90 95,50" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2.5"/>
+      <text x="130" y="74" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">GREGGIO</text>
+      <text x="35" y="45" fill="#e2e8f0" font-size="10" font-weight="bold">• Benzina</text>
+      <text x="35" y="110" fill="#e2e8f0" font-size="10" font-weight="bold">• Gasolio</text>
+      <text x="172" y="45" fill="#e2e8f0" font-size="10" font-weight="bold">• Cherosene</text>
+      <text x="172" y="110" fill="#e2e8f0" font-size="10" font-weight="bold">• Plastiche</text>
+    </svg>`
+  },
+  {
+    title: "3. Carbone: Origine Vegetale",
+    desc: "Foreste e piante di antiche paludi sepolte senza ossigeno si carbonizzano lentamente nel tempo.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="15" y="15" width="230" height="36" rx="6" fill="#14532d" opacity="0.5"/>
+      <text x="130" y="37" fill="#dcfce7" font-size="11" font-weight="bold" text-anchor="middle">Foresta Palustre Fossile</text>
+      <rect x="15" y="58" width="230" height="32" rx="6" fill="#334155"/>
+      <text x="130" y="78" fill="#e2e8f0" font-size="10" text-anchor="middle">Pressione e Calore nel Sottosuolo</text>
+      <rect x="15" y="96" width="230" height="38" rx="6" fill="#090d16" stroke="#94a3b8"/>
+      <text x="130" y="119" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">Strato di Carbone Fossile</text>
+    </svg>`
+  },
+  {
+    title: "3. Classificazione dei Carboni",
+    desc: "Dal meno evoluto al più ricco di carbonio: torba, lignite, litantrace e antracite.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="20" y="22" width="220" height="22" rx="4" fill="#78350f"/>
+      <text x="130" y="37" fill="#fef3c7" font-size="10" font-weight="bold" text-anchor="middle">1. Torba</text>
+      <rect x="20" y="50" width="220" height="22" rx="4" fill="#451a03"/>
+      <text x="130" y="65" fill="#fde68a" font-size="10" font-weight="bold" text-anchor="middle">2. Lignite</text>
+      <rect x="20" y="78" width="220" height="22" rx="4" fill="#1e293b" stroke="#64748b"/>
+      <text x="130" y="93" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">3. Litantrace</text>
+      <rect x="20" y="106" width="220" height="22" rx="4" fill="#090d16" stroke="#f59e0b"/>
+      <text x="130" y="121" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">4. Antracite (Più Carbonio)</text>
+    </svg>`
+  },
+  {
+    title: "3. Estrazione del Carbone",
+    desc: "Miniere a cielo aperto per giacimenti superficiali o miniere in sotterraneo per filoni profondi.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="15,45 95,115 165,115 245,45 245,138 15,138" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+      <text x="130" y="130" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Scavo a Gradoni / Sotterraneo</text>
+    </svg>`
+  },
+  {
+    title: "4. Carbone: Termoelettrica ed Emissioni",
+    desc: "Bruciando carbone si scalda acqua per produrre vapore, ma con elevate emissioni di CO₂ e polveri.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="40" y="55" width="75" height="65" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="77" y="91" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Caldaia</text>
+      <path d="M115 88 L155 88" stroke="#38bdf8" stroke-width="3"/>
+      <circle cx="185" cy="88" r="24" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <text x="185" y="92" fill="#e0f2fe" font-size="10" font-weight="bold" text-anchor="middle">Turbina</text>
+      <text x="130" y="30" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">CO₂ • SO₂ • Polveri Sottili</text>
+    </svg>`
+  },
+  {
+    title: "4. Coke e Siderurgia",
+    desc: "Il carbon coke ottenuto dalla distillazione del carbone viene usato negli altiforni per produrre ghisa e acciaio.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <polygon points="95,25 165,25 185,125 75,125" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/>
+      <text x="130" y="72" fill="#fb923c" font-size="11" font-weight="bold" text-anchor="middle">ALTOFORNO</text>
+      <text x="130" y="95" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">Coke + Ferro → Ghisa</text>
+    </svg>`
+  },
+  {
+    title: "4. Impatto Ambientale e Clima",
+    desc: "Le piogge acide e l'effetto serra spingono verso filtri, cattura del carbonio e fonti rinnovabili.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <circle cx="85" cy="75" r="34" fill="#0284c7" opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+      <text x="85" y="79" fill="#e0f2fe" font-size="10" font-weight="bold" text-anchor="middle">CLIMA</text>
+      <path d="M132 75 L170 75" stroke="#10b981" stroke-width="3"/>
+      <polygon points="170,69 182,75 170,81" fill="#10b981"/>
+      <circle cx="210" cy="75" r="25" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2"/>
+      <text x="210" y="79" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">Green</text>
+    </svg>`
+  },
+  {
+    title: "5. Gas Naturale: Metano (CH₄)",
+    desc: "Il metano è il combustibile fossile più leggero e a parità di energia emette meno CO₂ di carbone e petrolio.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <circle cx="130" cy="75" r="24" fill="#38bdf8" opacity="0.85"/>
+      <text x="130" y="80" fill="#0b111e" font-size="13" font-weight="bold" text-anchor="middle">C</text>
+      <circle cx="80" cy="45" r="14" fill="#f59e0b"/><text x="80" y="49" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="180" cy="45" r="14" fill="#f59e0b"/><text x="180" y="49" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="80" cy="105" r="14" fill="#f59e0b"/><text x="80" y="109" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <circle cx="180" cy="105" r="14" fill="#f59e0b"/><text x="180" y="109" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">H</text>
+      <line x1="92" y1="53" x2="110" y2="63" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="168" y1="53" x2="150" y2="63" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="92" y1="97" x2="110" y2="87" stroke="#94a3b8" stroke-width="2.5"/>
+      <line x1="168" y1="97" x2="150" y2="87" stroke="#94a3b8" stroke-width="2.5"/>
+    </svg>`
+  },
+  {
+    title: "5. Gasdotti e GNL (-162 °C)",
+    desc: "Trasporto via gasdotto o liquefazione a -162 °C (GNL) per ridurre il volume e viaggiare via nave.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="20" y="42" width="220" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="130" y="57" fill="#bae6fd" font-size="10" font-weight="bold" text-anchor="middle">Gasdotto ad Alta Pressione</text>
+      <rect x="20" y="84" width="220" height="32" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+      <text x="130" y="104" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">GNL Liquefatto a -162 °C</text>
+    </svg>`
+  },
+  {
+    title: "5. Ciclo Combinato e Sicurezza",
+    desc: "Turbina a gas + turbina a vapore per l'elettricità e odorizzazione per la sicurezza domestica.",
+    svg: `<svg viewBox="0 0 260 150" width="100%" height="100%">
+      <rect x="25" y="45" width="65" height="60" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+      <text x="57" y="79" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">Turbina Gas</text>
+      <line x1="90" y1="75" x2="125" y2="75" stroke="#fb923c" stroke-width="3"/>
+      <rect x="125" y="45" width="65" height="60" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="157" y="79" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Turbina Vapore</text>
+      <circle cx="225" cy="75" r="14" fill="#10b981"/>
+      <text x="225" y="79" fill="#0b111e" font-size="10" font-weight="bold" text-anchor="middle">⚡</text>
+    </svg>`
+  }
+];
+
+const MODEL_META = {
+  model1: { label: "Modello 1 (Completo)", short: "Modello 1" },
+  model2: { label: "Modello 2 (Processi)", short: "Modello 2" },
+  model3: { label: "Modello 3 (Geologia e Clima)", short: "Modello 3" },
+  random: { label: "Casuale (Tutti i 3 Modelli)", short: "Casuale" }
+};
+
+// Tre modelli completi (15 domande per schermata, 5 argomenti)
+const modelsBank = {
+  model1: {
+    left: [
+      { id: "M1-L1", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "Il petrolio si è formato in poche migliaia di anni dalla decomposizione di grandi dinosauri terrestri.", correct: "Falso", explanation: "Falso: il petrolio si è formato in milioni di anni dalla trasformazione di plancton e microrganismi marini sepolti sotto sedimenti." },
+      { id: "M1-L2", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Quale caratteristica deve avere la 'roccia copertura' (o roccia tappo) in un giacimento petrolifero?", options: ["Deve essere completamente impermeabile per impedire agli idrocarburi di risalire", "Deve essere molto spugnosa e piena di fratture", "Deve trovarsi sempre sotto lo strato di acqua salata", "Deve essere composta esclusivamente da carbone fossile"], correct: "Deve essere completamente impermeabile per impedire agli idrocarburi di risalire", explanation: "La roccia impermeabile (come l'argilla) blocca la risalita di petrolio e gas, creando la trappola petrolifera." },
+      { id: "M1-L3", topic: "1. Petrolio: Origine e Rocce", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascuna roccia al suo ruolo nel sistema petrolifero:", pairs: [{ left: "Roccia madre", right: "Roccia ricca di sostanza organica dove nasce il petrolio" }, { left: "Roccia serbatoio", right: "Roccia porosa e permeabile che ospita gli idrocarburi" }, { left: "Roccia copertura", right: "Strato impermeabile che impedisce la dispersione in superficie" }], explanation: "La roccia madre genera gli idrocarburi, quella serbatoio li immagazzina e quella di copertura li intrappola." },
+      { id: "M1-L4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Nella torre di distillazione frazionata (topping), i prodotti più leggeri come i gas e la benzina si raccolgono nella parte alta della colonna.", correct: "Vero", explanation: "Vero: i vapori più leggeri hanno temperature di condensazione più basse e salgono fino ai piatti superiori della torre." },
+      { id: "M1-L5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascuna frazione del petrolio al suo utilizzo tipico:", pairs: [{ left: "Cherosene", right: "Carburante per motori a reazione degli aerei" }, { left: "Bitume", right: "Asfaltatura di strade e impermeabilizzazioni" }, { left: "Virgin Nafta", right: "Materia prima per l'industria petrolchimica e plastiche" }], explanation: "Il cherosene alimenta gli aerei, il bitume serve per l'asfalto e la virgin nafta è la base della petrolchimica." },
+      { id: "M1-L6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "timeline", typeLabel: "Linea Temporale • Ordina per Temperatura", question: "Ordina queste frazioni dal punto di ebollizione PIÙ BASSO (cima della torre) al PIÙ ALTO (fondo della torre):", correctOrder: ["Gas di raffineria (GPL)", "Benzina per autotrazione", "Gasolio (Diesel)", "Oli combustibili pesanti e bitume"], explanation: "Dall'alto verso il basso della torre di frazionamento si incontrano in ordine: gas, benzina, gasolio e infine residui pesanti/bitume." },
+      { id: "M1-L7", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il carbone fossile deriva principalmente da grandi foreste e piante palustri trasformate nel tempo in assenza di ossigeno.", correct: "Vero", explanation: "Vero: il carbone si è formato per carbonizzazione di resti vegetali sepolti in ambienti paludosi privi di ossigeno." },
+      { id: "M1-L8", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tipo di carbone ha il più alto contenuto di carbonio e il maggior potere calorifico?", options: ["L'antracite", "La torba", "La lignite", "Il bitume"], correct: "L'antracite", explanation: "L'antracite è il carbone più evoluto e duro, con una percentuale di carbonio spesso superiore al 90%." },
+      { id: "M1-L9", topic: "3. Carbone: Formazione e Tipi", type: "timeline", typeLabel: "Linea Temporale • Processo di Carbonizzazione", question: "Ordina i tipi di carbone dal grado di evoluzione PIÙ BASSO al PIÙ ALTO:", correctOrder: ["Torba", "Lignite", "Litantrace", "Antracite"], explanation: "Con l'aumentare di tempo, temperatura e pressione si passa da torba a lignite, poi litantrace e infine antracite." },
+      { id: "M1-L10", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "A cosa serve principalmente il 'carbon coke' ottenuto riscaldando il litantrace senza aria?", options: ["Ad alimentare gli altiforni nella produzione di ghisa e acciaio", "A produrre gas naturale liquefatto per le navi", "A lubrificare i motori elettrici", "A filtrare l'acqua potabile nelle case"], correct: "Ad alimentare gli altiforni nella produzione di ghisa e acciaio", explanation: "Il coke è un combustibile solido ad alto tenore di carbonio usato in siderurgia per ridurre i minerali di ferro." },
+      { id: "M1-L11", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "A parità di energia prodotta, il carbone emette più anidride carbonica (CO₂) rispetto al gas naturale.", correct: "Vero", explanation: "Vero: il carbone ha un rapporto carbonio/idrogeno molto elevato e produce più CO₂ per unità di energia rispetto al gas naturale." },
+      { id: "M1-L12", topic: "4. Carbone: Uso e Impatto", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun aspetto legato al carbone alla sua descrizione:", pairs: [{ left: "Miniera a cielo aperto", right: "Estrazione superficiale a gradoni per giacimenti poco profondi" }, { left: "Centrale a vapore", right: "Usa il calore della combustione per generare vapore e muovere turbine" }, { left: "Effetto serra e piogge acide", right: "Principali impatti ambientali legati alle emissioni inquinanti" }], explanation: "L'estrazione dipende dalla profondità del giacimento, la combustione genera vapore e le emissioni impattano su clima e atmosfera." },
+      { id: "M1-L13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Qual è il componente principale del gas naturale?", options: ["Metano (CH₄)", "Anidride carbonica (CO₂)", "Ossigeno puro (O₂)", "Monossido di carbonio (CO)"], correct: "Metano (CH₄)", explanation: "Il gas naturale è composto per la maggior parte da metano (CH₄), l'idrocarburo più semplice e leggero." },
+      { id: "M1-L14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il gas naturale liquefatto (GNL) viene raffreddato a circa -162 °C per ridurne il volume e trasportarlo via nave.", correct: "Vero", explanation: "Vero: liquefacendo il metano a -162 °C il suo volume si riduce di circa 600 volte, facilitando il trasporto marittimo." },
+      { id: "M1-L15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Dal Giacimento a Casa Tua", question: "Metti in ordine il percorso del gas naturale dal giacimento fino all'uso domestico:", correctOrder: ["Estrazione dal giacimento e separazione delle impurità", "Trasporto nei gasdotti ad alta pressione", "Riduzione della pressione e odorizzazione di sicurezza", "Distribuzione nella rete urbana fino alle utenze"], explanation: "Il gas viene estratto, trasportato nei gasdotti, odorizzato per sicurezza e ridotto di pressione per la rete urbana." }
+    ],
+    center: [
+      { id: "M1-C1", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Cosa indica il termine 'kerogene' nella formazione del petrolio?", options: ["La sostanza organica intermedia che si trasforma in idrocarburi con calore e pressione", "Un tipo di trivella per fondali oceanici", "Il serbatoio di stoccaggio delle raffinerie", "Un additivo per motori diesel"], correct: "La sostanza organica intermedia che si trasforma in idrocarburi con calore e pressione", explanation: "Il kerogene è la materia organica presente nella roccia madre che genera petrolio e gas nella finestra termica adeguata." },
+      { id: "M1-C2", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "All'interno di una trappola petrolifera, il gas naturale si posiziona sotto allo strato di acqua salata perché è più pesante.", correct: "Falso", explanation: "Falso: il gas è il più leggero e sta in alto, il petrolio si trova al centro e l'acqua salata (più densa) sul fondo." },
+      { id: "M1-C3", topic: "1. Petrolio: Origine e Rocce", type: "timeline", typeLabel: "Linea Temporale • Formazione del Giacimento", question: "Ordina cronologicamente le fasi dalla materia organica all'accumulo in trappola:", correctOrder: ["Deposito di plancton sui fondali marini antichi", "Seppellimento sotto sedimenti e formazione del kerogene", "Trasformazione termica in idrocarburi", "Migrazione e blocco sotto la roccia copertura"], explanation: "Prima si accumula il plancton, poi si forma il kerogene, quindi nascono gli idrocarburi che migrano fino alla trappola." },
+      { id: "M1-C4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun elemento della trivellazione alla sua funzione:", pairs: [{ left: "Scalpello rotante", right: "Frantuma gli strati di roccia in profondità" }, { left: "Fanghi di perforazione", right: "Raffreddano la punta e portano in superficie i detriti" }, { left: "Torre Derrick", right: "Sostiene le aste di perforazione in superficie" }], explanation: "Lo scalpello perfora la roccia, i fanghi raffreddano e sollevano i detriti, la torre Derrick sorregge l'impianto." },
+      { id: "M1-C5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Il 'cracking' in raffineria serve a spezzare le molecole pesanti del petrolio in molecole più leggere come la benzina.", correct: "Vero", explanation: "Vero: il cracking rompe le catene molecolari più pesanti per aumentare la produzione di frazioni più leggere." },
+      { id: "M1-C6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale unità di misura viene usata internazionalmente per quotare il volume del petrolio?", options: ["Il barile (pari a circa 159 litri)", "Il quintale metrico (100 kg)", "Il chilowattora (kWh)", "Il metro cubo standard (Sm³)"], correct: "Il barile (pari a circa 159 litri)", explanation: "Il barile petrolifero corrisponde a 42 galloni americani, cioè circa 158,98 litri." },
+      { id: "M1-C7", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tra questi combustibili fossili si è formato da resti vegetali terrestri anziché da microrganismi marini?", options: ["Il carbone fossile", "Il petrolio greggio", "Il gasolio marino", "Il cherosene"], correct: "Il carbone fossile", explanation: "Il carbone deriva principalmente da grandi masse vegetali di ambienti palustri, mentre il petrolio nasce soprattutto da organismi marini." },
+      { id: "M1-C8", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "La lignite ha un potere calorifico inferiore rispetto al litantrace e all'antracite.", correct: "Vero", explanation: "Vero: la lignite contiene più acqua e meno carbonio fisso rispetto a litantrace e antracite, quindi sviluppa meno calore." },
+      { id: "M1-C9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun tipo di carbone alla sua caratteristica principale:", pairs: [{ left: "Torba", right: "Primo stadio fibroso con elevata umidità" }, { left: "Litantrace", right: "Carbone nero compatto ampiamente usato per energia e coke" }, { left: "Antracite", right: "Carbone più antico, lucido e ricco di carbonio" }], explanation: "Torba, litantrace e antracite rappresentano stadi diversi di maturazione del carbone fossile." },
+      { id: "M1-C10", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Le centrali a carbone producono energia elettrica bruciando carbone per generare vapore che aziona una turbina.", correct: "Vero", explanation: "Vero: il calore della combustione trasforma l'acqua in vapore ad alta pressione, che fa ruotare la turbina collegata all'alternatore." },
+      { id: "M1-C11", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale sostanza emessa da centrali termoelettriche non depurate contribuisce alla formazione delle piogge acide?", options: ["Ossidi di zolfo e di azoto", "Vapore acqueo puro", "Azoto molecolare inerte", "Argon atmosferico"], correct: "Ossidi di zolfo e di azoto", explanation: "Gli ossidi di zolfo e di azoto reagiscono con l'umidità atmosferica formando composti acidi che ricadono con le precipitazioni." },
+      { id: "M1-C12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Produzione Elettrica a Carbone", question: "Metti in ordine le fasi di funzionamento di una centrale termoelettrica a carbone:", correctOrder: ["Macinazione e combustione del carbone in caldaia", "Riscaldamento dell'acqua e produzione di vapore ad alta pressione", "Rotazione della turbina a vapore", "Generazione di elettricità tramite l'alternatore"], explanation: "Il calore della combustione produce vapore, il vapore fa ruotare la turbina e l'alternatore genera corrente elettrica." },
+      { id: "M1-C13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il metano puro ha un odore pungente naturale, quindi non serve odorizzarlo per le reti domestiche.", correct: "Falso", explanation: "Falso: il metano è inodore, perciò si aggiunge un odorizzante per permettere di riconoscere subito eventuali fughe." },
+      { id: "M1-C14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Quale vantaggio ha una centrale a ciclo combinato alimentata a gas naturale?", options: ["Combina turbina a gas e turbina a vapore raggiungendo rendimenti elevati", "Non richiede alcuna manutenzione", "Funziona senza trasformazione di energia", "Produce solo ghiaccio secco"], correct: "Combina turbina a gas e turbina a vapore raggiungendo rendimenti elevati", explanation: "Recuperando il calore dei gas di scarico per produrre vapore, il ciclo combinato raggiunge rendimenti fino a circa il 60%." },
+      { id: "M1-C15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "match", typeLabel: "Collega gli Elementi", question: "Associa ciascun termine del settore gas alla sua definizione:", pairs: [{ left: "Metano (CH₄)", right: "Idrocarburo gassoso principale del gas naturale" }, { left: "Gasdotto", right: "Condotta per il trasporto del gas su lunghe distanze" }, { left: "GNL", right: "Gas naturale portato allo stato liquido a bassissima temperatura" }], explanation: "Metano è la molecola principale, il gasdotto è la condotta di trasporto e il GNL è il gas liquefatto per il trasporto navale." }
+    ],
+    right: [
+      { id: "M1-R1", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "Il petrolio greggio appena estratto ha sempre lo stesso colore giallo chiaro e la stessa fluidità in tutto il mondo.", correct: "Falso", explanation: "Falso: a seconda del giacimento, il greggio può variare da fluido e chiaro fino a molto denso e scuro." },
+      { id: "M1-R2", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Quale proprietà rende una 'roccia serbatoio' adatta ad accumulare petrolio e gas al suo interno?", options: ["La porosità e la permeabilità che permettono di contenere e far fluire i fluidi", "L'assenza totale di spazi vuoti e pori", "La solubilità immediata nell'acqua piovana", "L'essere composta solo da ferro metallico"], correct: "La porosità e la permeabilità che permettono di contenere e far fluire i fluidi", explanation: "I pori permettono di trattenere gli idrocarburi e la permeabilità consente loro di muoversi e venire estratti." },
+      { id: "M1-R3", topic: "1. Petrolio: Origine e Rocce", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun fluido presente in una trappola alla sua posizione relativa per densità:", pairs: [{ left: "Gas naturale", right: "Strato più alto perché è il più leggero" }, { left: "Petrolio greggio", right: "Strato intermedio tra gas e acqua" }, { left: "Acqua salata", right: "Strato più profondo perché è il più denso" }], explanation: "Per differenza di densità, il gas sta in cima, il petrolio in mezzo e l'acqua salata sul fondo." },
+      { id: "M1-R4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Le moderne petroliere sono costruite con un doppio scafo per ridurre il rischio di sversamenti in caso di collisione.", correct: "Vero", explanation: "Vero: il doppio scafo aggiunge un margine di protezione tra l'esterno della nave e le cisterne del greggio." },
+      { id: "M1-R5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Cosa significa il termine 'offshore' riferito all'estrazione petrolifera?", options: ["Estrazione svolta in mare aperto tramite piattaforme o navi", "Estrazione svolta esclusivamente in montagna", "Raffinazione svolta dentro le automobili", "Trasporto effettuato solo con treni"], correct: "Estrazione svolta in mare aperto tramite piattaforme o navi", explanation: "'Offshore' indica gli impianti e le attività estrattive in mare, in contrasto con 'onshore' sulla terraferma." },
+      { id: "M1-R6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "timeline", typeLabel: "Linea Temporale • Fasi in Raffineria", question: "Metti in ordine le operazioni principali del greggio in raffineria:", correctOrder: ["Desalazione e rimozione delle impurità dal greggio", "Riscaldamento nel forno prima della colonna", "Separazione per distillazione frazionata", "Trattamenti secondari e stoccaggio dei prodotti"], explanation: "Prima si depura e si scalda il greggio, poi si separa nella torre di frazionamento e si perfezionano i prodotti." },
+      { id: "M1-R7", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tra questi è il primo stadio di trasformazione della materia vegetale verso il carbone?", options: ["La torba", "L'antracite", "Il gasolio", "Il cherosene"], correct: "La torba", explanation: "La torba rappresenta il primo stadio di accumulo e parziale trasformazione della biomassa vegetale in ambienti umidi." },
+      { id: "M1-R8", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il litantrace ha un contenuto di carbonio superiore rispetto alla lignite.", correct: "Vero", explanation: "Vero: il litantrace è più evoluto della lignite e ha un tenore di carbonio e un potere calorifico maggiori." },
+      { id: "M1-R9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascuna caratteristica al relativo tipo di carbone:", pairs: [{ left: "Torba", right: "Ricca di fibre vegetali e acqua, poco evoluta" }, { left: "Lignite", right: "Colore bruno-nerastro, potere calorifico intermedio-basso" }, { left: "Antracite", right: "Elevata durezza e brillantezza, altissimo tenore di carbonio" }], explanation: "Ogni categoria di carbone riflette un diverso grado di trasformazione geologica." },
+      { id: "M1-R10", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Le miniere sotterranee vengono impiegate quando i giacimenti di carbone si trovano a profondità elevate.", correct: "Vero", explanation: "Vero: quando lo strato di copertura è troppo spesso per lo scavo a cielo aperto, si realizzano pozzi e gallerie sotterranee." },
+      { id: "M1-R11", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale obiettivo guida la riduzione dell'uso del carbone nella produzione di energia elettrica?", options: ["Ridurre le emissioni di gas serra e inquinanti atmosferici nella transizione energetica", "Aumentare la quantità di fumo nero nelle città", "Eliminare l'uso di energia elettrica", "Rendere più difficile la produzione di energia"], correct: "Ridurre le emissioni di gas serra e inquinanti atmosferici nella transizione energetica", explanation: "La riduzione del carbone mira a tagliare le emissioni di CO₂ e inquinanti, favorendo fonti più pulite." },
+      { id: "M1-R12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Dal Filone al Consumo", question: "Ordina le fasi dal giacimento di carbone fino all'utilizzo industriale:", correctOrder: ["Individuazione del giacimento carbonifero", "Estrazione in miniera a cielo aperto o sotterranea", "Trasporto verso centrali o impianti siderurgici", "Impiego per energia termoelettrica o produzione di coke"], explanation: "Dopo la localizzazione e l'estrazione, il carbone viene trasportato e impiegato per energia o industria." },
+      { id: "M1-R13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "A parità di energia prodotta, il gas naturale emette meno CO₂ rispetto a carbone e petrolio.", correct: "Vero", explanation: "Vero: il metano (CH₄) ha un rapporto idrogeno/carbonio favorevole e libera meno CO₂ per unità di energia." },
+      { id: "M1-R14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Perché il gas naturale viene liquefatto per il trasporto marittimo su navi metaniere?", options: ["Per ridurre drasticamente il volume occupato a parità di quantità di gas", "Per trasformarlo in carbone solido", "Per renderlo infiammabile solo sott'acqua", "Per eliminare la necessità di serbatoi"], correct: "Per ridurre drasticamente il volume occupato a parità di quantità di gas", explanation: "La liquefazione riduce fortemente il volume del gas, consentendo di trasportarne grandi quantità via mare." },
+      { id: "M1-R15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Liquefazione e Rigassificazione GNL", question: "Ordina le fasi principali del ciclo del GNL (Gas Naturale Liquefatto):", correctOrder: ["Estrazione e purificazione del gas naturale", "Liquefazione a circa -162 °C nell'impianto di liquefazione", "Trasporto marittimo su nave metaniera", "Rigassificazione al terminale e immissione in rete"], explanation: "Il gas viene purificato, liquefatto a -162 °C, trasportato via nave e infine rigassificato per la rete." }
+    ]
+  },
+
+  model2: {
+    left: [
+      { id: "M2-L1", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Quale processo trasforma la sostanza organica sepolta in kerogene e poi in idrocarburi?", options: ["Aumento graduale di temperatura e pressione nel tempo geologico", "Congelamento rapido sulla superficie terrestre", "Esposizione diretta ai raggi solari", "Lavaggio con acqua dolce"], correct: "Aumento graduale di temperatura e pressione nel tempo geologico", explanation: "Il seppellimento progressivo porta temperatura e pressione a trasformare la materia organica." },
+      { id: "M2-L2", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "Una roccia serbatoio non può mai contenere fluidi nei suoi pori microscopici.", correct: "Falso", explanation: "Falso: proprio la presenza di pori interconnessi permette alla roccia serbatoio di ospitare idrocarburi e fluidi." },
+      { id: "M2-L3", topic: "1. Petrolio: Origine e Rocce", type: "timeline", typeLabel: "Linea Temporale • Evoluzione Organica", question: "Ordina le fasi dal plancton al giacimento intrappolato:", correctOrder: ["Morte del plancton e accumulo sul fondo marino", "Copertura con fanghi e sedimenti", "Formazione di kerogene e idrocarburi", "Blocco sotto una roccia impermeabile"], explanation: "L'accumulo e la copertura permettono la trasformazione termica e l'intrappolamento." },
+      { id: "M2-L4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "A cosa serve la colonna di distillazione atmosferica in raffineria?", options: ["A separare il greggio in frazioni sfruttando i diversi punti di ebollizione", "A trasformare l'acqua in petrolio", "A estrarre il carbone dalle miniere", "A raffreddare i gasdotti"], correct: "A separare il greggio in frazioni sfruttando i diversi punti di ebollizione", explanation: "Ogni frazione condensa a un'altezza diversa della colonna in base alla temperatura." },
+      { id: "M2-L5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Gli oleodotti sono condotte utilizzate per trasportare petrolio greggio o prodotti raffinati.", correct: "Vero", explanation: "Vero: gli oleodotti collegano giacimenti, terminali portuali e raffinerie in modo continuo." },
+      { id: "M2-L6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun processo o impianto petrolifero alla sua funzione:", pairs: [{ left: "Oleodotto", right: "Trasporto continuo del petrolio tramite tubazioni" }, { left: "Cracking", right: "Spezzatura di frazioni pesanti in molecole più leggere" }, { left: "Piattaforma offshore", right: "Impianto di perforazione ed estrazione in mare" }], explanation: "Ogni componente svolge un ruolo specifico nella filiera del petrolio." },
+      { id: "M2-L7", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "La carbonizzazione avviene più rapidamente in presenza abbondante di ossigeno all'aria aperta.", correct: "Falso", explanation: "Falso: all'aria aperta la materia vegetale si decompone e si ossida rapidamente; serve un ambiente povero o privo di ossigeno." },
+      { id: "M2-L8", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale carbone è più avanzato nella scala di evoluzione rispetto alla lignite?", options: ["Il litantrace", "La torba", "Nessuno dei due", "Entrambi sono più avanzati"], correct: "Il litantrace", explanation: "Il litantrace ha un grado di evoluzione e un contenuto di carbonio superiore alla lignite." },
+      { id: "M2-L9", topic: "3. Carbone: Formazione e Tipi", type: "timeline", typeLabel: "Linea Temporale • Stadi del Carbone", question: "Ordina questi stadi dal meno evoluto al più evoluto:", correctOrder: ["Torba", "Lignite", "Litantrace", "Antracite"], explanation: "L'evoluzione del carbone segue l'ordine: torba, lignite, litantrace, antracite." },
+      { id: "M2-L10", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Il carbon coke viene impiegato negli altiforni siderurgici per la produzione di ghisa.", correct: "Vero", explanation: "Vero: il coke fornisce calore e agente riducente nell'altoforno." },
+      { id: "M2-L11", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale elemento è indispensabile in una centrale a vapore per trasformare l'energia meccanica della turbina in elettricità?", options: ["L'alternatore", "Il carburatore", "Il catalizzatore", "Il condensatore solare"], correct: "L'alternatore", explanation: "La turbina fa ruotare il rotore dell'alternatore, che genera energia elettrica." },
+      { id: "M2-L12", topic: "4. Carbone: Uso e Impatto", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun termine alla sua funzione energetica o industriale:", pairs: [{ left: "Caldaia", right: "Genera vapore ad alta pressione scaldando l'acqua" }, { left: "Turbina", right: "Converte l'energia del vapore in moto rotatorio" }, { left: "Coke siderurgico", right: "Impiegato negli altiforni per lavorare il ferro" }], explanation: "Caldaia, turbina e coke rappresentano passaggi chiave di energia e industria." },
+      { id: "M2-L13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Prima di immettere il gas nelle reti di distribuzione urbana, si riduce la pressione e si aggiunge un odorizzante.", correct: "Vero", explanation: "Vero: la riduzione di pressione e l'odorizzazione garantiscono sicurezza nell'uso domestico." },
+      { id: "M2-L14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Che cos'è un rigassificatore?", options: ["Un impianto che riporta il GNL liquido allo stato gassoso per immetterlo in rete", "Un pozzo per estrarre carbone", "Un filtro per l'acqua potabile", "Un tipo di motore a benzina"], correct: "Un impianto che riporta il GNL liquido allo stato gassoso per immetterlo in rete", explanation: "Il rigassificatore riscalda il GNL portandolo nuovamente in forma gassosa." },
+      { id: "M2-L15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Dal GNL alla Rete", question: "Ordina le fasi dal trasporto navale del GNL all'uso nella rete:", correctOrder: ["Arrivo della nave metaniera al terminale", "Pompage del GNL dai serbatoi criogenici", "Rigassificazione e controllo di qualità", "Immissione nel gasdotto di distribuzione"], explanation: "Il GNL viene scaricato, rigassificato e immesso nella rete." }
+    ],
+    center: [
+      { id: "M2-C1", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "Gli idrocarburi sono composti chimici formati principalmente da atomi di carbonio e idrogeno.", correct: "Vero", explanation: "Vero: il termine stesso 'idrocarburi' indica composti costituiti da idrogeno e carbonio." },
+      { id: "M2-C2", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Cosa impedisce al petrolio di disperdersi fino in superficie quando incontra una roccia copertura?", options: ["La bassa o nulla permeabilità della roccia copertura", "La sua elevata temperatura", "La presenza di sabbia asciutta", "La rotazione terrestre"], correct: "La bassa o nulla permeabilità della roccia copertura", explanation: "Una roccia impermeabile fa da tappo e trattiene i fluidi nel serbatoio." },
+      { id: "M2-C3", topic: "1. Petrolio: Origine e Rocce", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun elemento geologico alla sua proprietà:", pairs: [{ left: "Roccia serbatoio", right: "Possiede spazi vuoti (pori) collegati tra loro" }, { left: "Roccia copertura", right: "Impedisce il passaggio verticale dei fluidi" }, { left: "Roccia madre", right: "Contiene materia organica trasformabile" }], explanation: "Ogni roccia ha proprietà fisiche decisive per il giacimento." },
+      { id: "M2-C4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Il gasolio ha un punto di ebollizione più alto rispetto ai gas leggeri di raffineria.", correct: "Vero", explanation: "Vero: i gas leggeri evaporano a temperature molto basse, mentre il gasolio richiede temperature più elevate." },
+      { id: "M2-C5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale frazione petrolifera è maggiormente utilizzata per il trasporto aereo a reazione?", options: ["Il cherosene", "Il bitume", "La paraffina solida", "Il catrame"], correct: "Il cherosene", explanation: "Il jet fuel derivato dal cherosene è il carburante standard degli aerei turbogetto." },
+      { id: "M2-C6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "timeline", typeLabel: "Linea Temporale • Dalla Colonna ai Prodotti", question: "Ordina queste frazioni dall'alto verso il basso nella torre di distillazione:", correctOrder: ["Gas e GPL", "Benzina", "Cherosene e gasolio", "Residui pesanti e bitume"], explanation: "Dall'alto verso il basso si passa dalle frazioni più leggere a quelle più pesanti." },
+      { id: "M2-C7", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale ambiente favorisce maggiormente l'accumulo iniziale di biomassa vegetale per il carbone?", options: ["Paludi e acquitrini ricchi di vegetazione", "Deserti aridi e sabbiosi", "Cime glaciali perenni", "Vulcani attivi"], correct: "Paludi e acquitrini ricchi di vegetazione", explanation: "Le paludi offrono abbondante biomassa vegetale e condizioni poco ossigenate." },
+      { id: "M2-C8", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "L'antracite ha un contenuto di carbonio più basso rispetto alla torba.", correct: "Falso", explanation: "Falso: l'antracite è il carbone con la più alta percentuale di carbonio, ben superiore alla torba." },
+      { id: "M2-C9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun carbone al suo stadio:", pairs: [{ left: "Torba", right: "Stadio iniziale fibroso" }, { left: "Lignite", right: "Stadio intermedio bruno" }, { left: "Antracite", right: "Stadio più evoluto e duro" }], explanation: "Torba, lignite e antracite corrispondono a diversi gradi di maturazione." },
+      { id: "M2-C10", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quando si preferisce l'estrazione del carbone a cielo aperto?", options: ["Quando i giacimenti sono vicini alla superficie", "Quando i giacimenti si trovano a grande profondità", "Solo sui fondali oceanici", "Quando il carbone è liquido"], correct: "Quando i giacimenti sono vicini alla superficie", explanation: "Lo scavo a cielo aperto è conveniente quando la copertura superficiale è relativamente sottile." },
+      { id: "M2-C11", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "La combustione del carbone non produce mai anidride carbonica.", correct: "Falso", explanation: "Falso: essendo ricco di carbonio, bruciando produce una notevole quantità di anidride carbonica (CO₂)." },
+      { id: "M2-C12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Dalla Caldaia alla Rete", question: "Ordina i passaggi dalla combustione all'elettricità:", correctOrder: ["Combustione del carbone", "Produzione di vapore in caldaia", "Rotazione della turbina", "Generazione elettrica nell'alternatore"], explanation: "Energia chimica → termica → meccanica → elettrica." },
+      { id: "M2-C13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Qual è la formula chimica del metano?", options: ["CH₄", "CO₂", "H₂O", "NaCl"], correct: "CH₄", explanation: "Il metano è formato da un atomo di carbonio e quattro atomi di idrogeno (CH₄)." },
+      { id: "M2-C14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il gas naturale può essere utilizzato sia per il riscaldamento e l'uso domestico sia per produrre energia elettrica.", correct: "Vero", explanation: "Vero: è ampiamente usato in ambito civile, industriale e termoelettrico." },
+      { id: "M2-C15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun elemento del sistema gas alla sua funzione:", pairs: [{ left: "Odorizzante", right: "Permette di percepire eventuali perdite di gas" }, { left: "Metaniera", right: "Nave attrezzata per trasportare GNL" }, { left: "Cabina di riduzione", right: "Abbassa la pressione del gas verso la rete locale" }], explanation: "Sicurezza e trasporto caratterizzano le reti del gas naturale." }
+    ],
+    right: [
+      { id: "M2-R1", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "In una trappola petrolifera, quale fluido tende a occupare la parte più bassa per maggiore densità?", options: ["L'acqua salata", "Il gas naturale", "Il metano puro", "L'aria atmosferica"], correct: "L'acqua salata", explanation: "L'acqua salata è più densa di petrolio e gas e si deposita sul fondo." },
+      { id: "M2-R2", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "La porosità indica la capacità di una roccia di lasciarsi attraversare dai fluidi.", correct: "Falso", explanation: "Falso: la porosità indica il volume dei pori, mentre la permeabilità indica la capacità dei fluidi di fluire al loro interno." },
+      { id: "M2-R3", topic: "1. Petrolio: Origine e Rocce", type: "timeline", typeLabel: "Linea Temporale • Stratificazione per Densità", question: "Ordina i fluidi in una trappola dall'alto verso il basso:", correctOrder: ["Gas naturale", "Petrolio greggio", "Acqua salata"], explanation: "Dal più leggero (gas) al più denso (acqua salata)." },
+      { id: "M2-R4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "La petrolchimica utilizza derivati del petrolio per ottenere materie plastiche, fibre sintetiche e solventi.", correct: "Vero", explanation: "Vero: molte frazioni petrolifere sono materie prime per l'industria chimica." },
+      { id: "M2-R5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale strumento o fluido aiuta a raffreddare lo scalpello durante la perforazione di un pozzo?", options: ["I fanghi di perforazione", "Il bitume solido", "Il ghiaccio secco", "La cenere di carbone"], correct: "I fanghi di perforazione", explanation: "I fanghi raffreddano lo scalpello, contengono le pressioni del pozzo e trasportano i detriti." },
+      { id: "M2-R6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun prodotto o processo alla sua descrizione:", pairs: [{ left: "Bitume", right: "Frazione pesante usata per pavimentazioni stradali" }, { left: "Benzina", right: "Frazione leggera impiegata nell'autotrazione" }, { left: "Distillazione", right: "Separazione termica in base all'ebollizione" }], explanation: "Ogni frazione ha proprietà adatte a usi specifici." },
+      { id: "M2-R7", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il litantrace ha un potere calorifico superiore rispetto alla torba.", correct: "Vero", explanation: "Vero: il litantrace è più ricco di carbonio e sviluppa più calore della torba." },
+      { id: "M2-R8", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale carbone è il più duro e lucido tra quelli elencati?", options: ["L'antracite", "La torba", "La lignite", "Nessuno"], correct: "L'antracite", explanation: "L'antracite ha struttura compatta, lucentezza metallica e altissimo tenore di carbonio." },
+      { id: "M2-R9", topic: "3. Carbone: Formazione e Tipi", type: "timeline", typeLabel: "Linea Temporale • Maturazione del Carbone", question: "Ordina i carboni dal minore al maggiore tenore di carbonio:", correctOrder: ["Torba", "Lignite", "Litantrace", "Antracite"], explanation: "Il contenuto di carbonio cresce passando da torba a lignite, litantrace e antracite." },
+      { id: "M2-R10", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale impatto ambientale è collegato alle emissioni di gas serra come la CO₂?", options: ["Il riscaldamento globale e i cambiamenti climatici", "La formazione di ghiacciai perenni in pianura", "L'aumento dell'ossigeno puro nell'aria", "L'assenza di effetto serra"], correct: "Il riscaldamento globale e i cambiamenti climatici", explanation: "L'aumento dei gas serra intensifica l'effetto serra e altera il clima." },
+      { id: "M2-R11", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Le miniere sotterranee prevedono pozzi e gallerie per raggiungere filoni profondi.", correct: "Vero", explanation: "Vero: si scende in profondità tramite pozzi e gallerie quando il giacimento è profondo." },
+      { id: "M2-R12", topic: "4. Carbone: Uso e Impatto", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun impatto o impianto al suo significato:", pairs: [{ left: "Piogge acide", right: "Precipitazioni rese acide da ossidi di zolfo e azoto" }, { left: "Miniera sotterranea", right: "Scavo profondo con pozzi e gallerie" }, { left: "Altoforno", right: "Impianto siderurgico per produrre ghisa" }], explanation: "Estrazione, siderurgia e impatti ambientali sono temi centrali del carbone." },
+      { id: "M2-R13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il metano (CH₄) è un gas più leggero dell'aria a parità di condizioni.", correct: "Vero", explanation: "Vero: il metano ha massa molecolare inferiore a quella media dell'aria e tende a salire." },
+      { id: "M2-R14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "A quale temperatura approssimativa viene liquefatto il gas naturale per ottenere il GNL?", options: ["Circa -162 °C", "Circa 0 °C", "Circa +100 °C", "Circa +500 °C"], correct: "Circa -162 °C", explanation: "Il GNL viene portato a circa -162 °C a pressione atmosferica per restare liquido." },
+      { id: "M2-R15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Filiera del Gas Naturale", question: "Ordina le fasi principali del gas naturale:", correctOrder: ["Estrazione dal giacimento", "Trasporto via gasdotto o GNL", "Odorizzazione e riduzione pressione", "Distribuzione e utilizzo finale"], explanation: "Dall'estrazione fino all'utilizzo finale in case e aziende." }
+    ]
+  },
+
+  model3: {
+    left: [
+      { id: "M3-L1", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "La roccia copertura deve essere permeabile affinché il petrolio attraversi tutti gli strati senza fermarsi.", correct: "Falso", explanation: "Falso: se fosse permeabile, il petrolio sfuggirebbe; serve invece impermeabilità per intrappolarlo." },
+      { id: "M3-L2", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tra queste è una componente essenziale di un sistema petrolifero tradizionale?", options: ["La roccia copertura impermeabile", "Un reattore nucleare", "Un pannello fotovoltaico", "Una diga idroelettrica"], correct: "La roccia copertura impermeabile", explanation: "Roccia madre, serbatoio e copertura sono gli elementi chiave del sistema petrolifero." },
+      { id: "M3-L3", topic: "1. Petrolio: Origine e Rocce", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun termine geologico al suo ruolo:", pairs: [{ left: "Roccia madre", right: "Origina idrocarburi da materia organica" }, { left: "Roccia serbatoio", right: "Contiene i fluidi nei pori" }, { left: "Trappola", right: "Struttura che trattiene il giacimento" }], explanation: "La combinazione di queste strutture permette l'accumulo del giacimento." },
+      { id: "M3-L4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale problema ambientale può verificarsi in caso di incidenti durante il trasporto o l'estrazione del petrolio?", options: ["Sversamenti in mare o sul suolo con danni agli ecosistemi", "Formazione di neve artificiale", "Aumento immediato della biodiversità marina", "Riduzione della salinità dei deserti"], correct: "Sversamenti in mare o sul suolo con danni agli ecosistemi", explanation: "Gli sversamenti di idrocarburi possono danneggiare gravemente fauna, coste e acque." },
+      { id: "M3-L5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "Il petrolio greggio è una miscela complessa di diversi idrocarburi e non un singolo composto puro.", correct: "Vero", explanation: "Vero: il greggio contiene un insieme di idrocarburi diversi che vengono separati in raffineria." },
+      { id: "M3-L6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "timeline", typeLabel: "Linea Temporale • Fasi nella Torre", question: "Ordina le frazioni dalla temperatura di ebollizione più bassa a quella più alta:", correctOrder: ["Gas e GPL", "Benzina", "Gasolio", "Bitume"], explanation: "Dalla cima (più leggeri e volatili) al fondo (più pesanti)." },
+      { id: "M3-L7", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tra questi tipi di carbone ha il minor contenuto di carbonio fisso?", options: ["La torba", "L'antracite", "Il litantrace", "Tutti hanno lo stesso carbonio"], correct: "La torba", explanation: "La torba è lo stadio iniziale meno evoluto e con minor tenore di carbonio." },
+      { id: "M3-L8", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il carbone fossile è una fonte di energia rinnovabile che si rigenera in pochi mesi.", correct: "Falso", explanation: "Falso: il carbone è una fonte fossile non rinnovabile formatasi su scale temporali geologiche." },
+      { id: "M3-L9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun tipo di carbone alla sua collocazione evolutiva:", pairs: [{ left: "Torba", right: "Inizio del processo di carbonizzazione" }, { left: "Lignite", right: "Stadio intermedio a basso potere calorifico" }, { left: "Antracite", right: "Stadio finale ad altissimo carbonio" }], explanation: "Dal meno evoluto al più evoluto: torba, lignite, litantrace, antracite." },
+      { id: "M3-L10", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Le emissioni di polveri sottili e gas serra sono tra i motivi principali per cui molti Paesi riducono l'uso del carbone.", correct: "Vero", explanation: "Vero: l'impatto su clima e qualità dell'aria spinge verso fonti a minori emissioni." },
+      { id: "M3-L11", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale settore industriale utilizza grandi quantità di carbone o coke per la lavorazione dei metalli?", options: ["La siderurgia", "L'orologeria", "La sartoria", "L'apicoltura"], correct: "La siderurgia", explanation: "In siderurgia il coke viene impiegato negli altiforni per produrre ghisa." },
+      { id: "M3-L12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Ciclo Termoelettrico", question: "Ordina le fasi di produzione dell'elettricità a carbone:", correctOrder: ["Combustione del carbone", "Generazione di vapore", "Rotazione della turbina", "Produzione di energia elettrica"], explanation: "Il vapore muove la turbina che aziona il generatore elettrico." },
+      { id: "M3-L13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Quale vantaggio ambientale presenta il gas naturale rispetto al carbone a parità di energia?", options: ["Minori emissioni di CO₂ per unità di energia prodotta", "Maggiore produzione di ceneri solide", "Più zolfo nell'atmosfera", "Nessun gas serra emesso"], correct: "Minori emissioni di CO₂ per unità di energia prodotta", explanation: "Il metano ha un contenuto di carbonio inferiore per unità di energia rispetto a carbone e petrolio." },
+      { id: "M3-L14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il GNL (Gas Naturale Liquefatto) è gas naturale raffreddato fino a diventare liquido per facilitarne il trasporto.", correct: "Vero", explanation: "Vero: la liquefazione riduce il volume del gas consentendo il trasporto navale con metaniere." },
+      { id: "M3-L15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Dal Pozzo all'Utente", question: "Ordina le fasi del trasporto e distribuzione del gas naturale:", correctOrder: ["Estrazione dal giacimento", "Trasporto su gasdotto o nave GNL", "Riduzione di pressione e odorizzazione", "Distribuzione nelle abitazioni"], explanation: "Il gas segue una filiera controllata dall'estrazione all'utenza finale." }
+    ],
+    center: [
+      { id: "M3-C1", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Cosa si forma dalla trasformazione del plancton sepolto prima di diventare petrolio maturo?", options: ["Il kerogene", "Il granito fuso", "Il basalto vulcanico", "L'alluminio"], correct: "Il kerogene", explanation: "Il kerogene è la sostanza organica da cui si originano gli idrocarburi." },
+      { id: "M3-C2", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "Il petrolio è una fonte energetica rinnovabile come l'energia solare o eolica.", correct: "Falso", explanation: "Falso: il petrolio è un combustibile fossile non rinnovabile." },
+      { id: "M3-C3", topic: "1. Petrolio: Origine e Rocce", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun elemento alla sua funzione geologica:", pairs: [{ left: "Roccia madre", right: "Genera idrocarburi da resti organici" }, { left: "Roccia serbatoio", right: "Immagazzina petrolio e gas nei pori" }, { left: "Roccia copertura", right: "Blocca la risalita verso l'esterno" }], explanation: "Ogni strato ha un ruolo preciso nella formazione del giacimento." },
+      { id: "M3-C4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "In raffineria il petrolio greggio viene lavorato per ottenere carburanti e basi per la chimica.", correct: "Vero", explanation: "Vero: la raffinazione separa e trasforma il greggio in prodotti utili." },
+      { id: "M3-C5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale prodotto pesante derivato dal petrolio viene usato per asfaltare le strade?", options: ["Il bitume", "Il metano", "Il GPL", "Il cherosene"], correct: "Il bitume", explanation: "Il bitume è una frazione pesante e viscosa impiegata per l'asfalto e l'impermeabilizzazione." },
+      { id: "M3-C6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "timeline", typeLabel: "Linea Temporale • Raffinazione del Greggio", question: "Ordina le fasi in raffineria:", correctOrder: ["Pretrattamento e riscaldamento del greggio", "Distillazione frazionata nella torre", "Conversione e raffinazione dei tagli", "Stoccaggio dei prodotti finiti"], explanation: "Il greggio viene preparato, distillato e raffinato." },
+      { id: "M3-C7", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il litantrace è più evoluto della torba ma meno evoluto dell'antracite.", correct: "Vero", explanation: "Vero: la scala evolutiva va da torba a lignite, litantrace e antracite." },
+      { id: "M3-C8", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tra questi carboni ha il potere calorifico più elevato?", options: ["L'antracite", "La torba", "La lignite", "Hanno tutti lo stesso potere calorifico"], correct: "L'antracite", explanation: "L'antracite ha l'elevato tenore di carbonio che le conferisce il maggior potere calorifico." },
+      { id: "M3-C9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun tipo di carbone alla sua descrizione:", pairs: [{ left: "Torba", right: "Deposito vegetale poco evoluto" }, { left: "Lignite", right: "Carbone bruno con maggiore umidità" }, { left: "Litantrace", right: "Carbone compatto diffuso nell'industria" }], explanation: "La classificazione distingue i carboni per grado di evoluzione." },
+      { id: "M3-C10", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "L'uso del carbone non ha alcun legame con le emissioni di anidride carbonica.", correct: "Falso", explanation: "Falso: la combustione del carbone libera anidride carbonica (CO₂), un importante gas serra." },
+      { id: "M3-C11", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale tipo di estrazione del carbone si usa per giacimenti vicini alla superficie?", options: ["Miniera a cielo aperto", "Estrazione subacquea con sommergibili", "Estrazione tramite pannelli solari", "Distillazione in atmosfera"], correct: "Miniera a cielo aperto", explanation: "Quando il giacimento è poco profondo si scava a cielo aperto a gradoni." },
+      { id: "M3-C12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Dalla Miniera all'Energia", question: "Ordina le fasi dal giacimento alla corrente elettrica:", correctOrder: ["Estrazione del carbone", "Trasporto alla centrale", "Combustione e produzione di vapore", "Rotazione della turbina e alternatore"], explanation: "Estrazione, trasporto, combustione e generazione elettrica." },
+      { id: "M3-C13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il gas naturale viene odorizzato perché il metano puro è inodore e non sarebbe percepibile in caso di fuga.", correct: "Vero", explanation: "Vero: aggiungere un odorizzante consente di rilevare eventuali fughe di gas." },
+      { id: "M3-C14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "A cosa serve la liquefazione del gas naturale (GNL)?", options: ["A ridurre il volume per trasportarlo via nave dove non ci sono gasdotti", "A renderlo solido come il carbone", "A eliminare l'idrogeno dalla molecola", "A trasformarlo in benzina"], correct: "A ridurre il volume per trasportarlo via nave dove non ci sono gasdotti", explanation: "Il GNL riduce notevolmente il volume occupato rispetto al gas a pressione ambiente." },
+      { id: "M3-C15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun termine del gas naturale alla sua funzione:", pairs: [{ left: "Metano", right: "Componente principale del gas naturale" }, { left: "Gasdotto", right: "Condotta per il trasporto del gas" }, { left: "GNL", right: "Gas liquefatto a bassissima temperatura" }], explanation: "Ogni termine identifica una parte fondamentale della filiera del gas." }
+    ],
+    right: [
+      { id: "M3-R1", topic: "1. Petrolio: Origine e Rocce", type: "vf", typeLabel: "Vero o Falso", question: "In una trappola petrolifera, il gas naturale si trova sopra al petrolio perché è meno denso.", correct: "Vero", explanation: "Vero: il gas ha densità inferiore e si accumula nella parte superiore della trappola." },
+      { id: "M3-R2", topic: "1. Petrolio: Origine e Rocce", type: "mc", typeLabel: "Scelta Multipla", question: "Quali organismi hanno contribuito maggiormente alla formazione del petrolio?", options: ["Plancton e microrganismi marini", "Alberi di sequoia in alta montagna", "Pinguini e orsi polari", "Cactus del deserto"], correct: "Plancton e microrganismi marini", explanation: "Il petrolio nasce soprattutto da resti di organismi marini microscopici e plancton." },
+      { id: "M3-R3", topic: "1. Petrolio: Origine e Rocce", type: "timeline", typeLabel: "Linea Temporale • Formazione Petrolio", question: "Ordina le fasi geologiche del petrolio:", correctOrder: ["Accumulo di plancton in ambiente marino", "Seppellimento sotto sedimenti", "Trasformazione in kerogene e idrocarburi", "Intrappolamento sotto roccia impermeabile"], explanation: "Dalla sedimentazione organica all'accumulo in trappola." },
+      { id: "M3-R4", topic: "2. Petrolio: Estrazione e Raffinazione", type: "mc", typeLabel: "Scelta Multipla", question: "Quale carburante derivato dal petrolio è tipicamente impiegato nei motori diesel?", options: ["Il gasolio", "L'idrogeno puro", "Il vapore acqueo", "L'azoto liquido"], correct: "Il gasolio", explanation: "Il gasolio è una frazione petrolifera usata nei motori ad accensione per compressione (Diesel)." },
+      { id: "M3-R5", topic: "2. Petrolio: Estrazione e Raffinazione", type: "vf", typeLabel: "Vero o Falso", question: "La distillazione frazionata separa le frazioni del petrolio in base alla diversa temperatura di ebollizione.", correct: "Vero", explanation: "Vero: il frazionamento sfrutta i diversi punti di ebollizione dei componenti." },
+      { id: "M3-R6", topic: "2. Petrolio: Estrazione e Raffinazione", type: "match", typeLabel: "Collega gli Elementi", question: "Abbina ciascun elemento alla sua funzione:", pairs: [{ left: "Torre di frazionamento", right: "Separa le frazioni per temperatura" }, { left: "Cherosene", right: "Carburante per aviazione" }, { left: "Virgin nafta", right: "Base per la petrolchimica" }], explanation: "La raffinazione ricava prodotti distinti per diversi impieghi." },
+      { id: "M3-R7", topic: "3. Carbone: Formazione e Tipi", type: "mc", typeLabel: "Scelta Multipla", question: "Quale ordine rappresenta correttamente i tipi di carbone dal meno al più evoluto?", options: ["Torba, lignite, litantrace, antracite", "Antracite, litantrace, lignite, torba", "Lignite, torba, antracite, litantrace", "Torba, antracite, lignite, litantrace"], correct: "Torba, lignite, litantrace, antracite", explanation: "La sequenza evolutiva va da torba a lignite, litantrace e antracite." },
+      { id: "M3-R8", topic: "3. Carbone: Formazione e Tipi", type: "vf", typeLabel: "Vero o Falso", question: "Il carbone si è formato principalmente da foreste e piante palustri.", correct: "Vero", explanation: "Vero: il carbone ha origine vegetale, in particolare da ambienti palustri." },
+      { id: "M3-R9", topic: "3. Carbone: Formazione e Tipi", type: "match", typeLabel: "Collega gli Elementi", question: "Collega ciascun carbone alla sua proprietà:", pairs: [{ left: "Torba", right: "Più ricca di acqua e fibre" }, { left: "Litantrace", right: "Più evoluta della lignite" }, { left: "Antracite", right: "Più ricca di carbonio" }], explanation: "Ogni stadio riflette l'intensità della carbonizzazione." },
+      { id: "M3-R10", topic: "4. Carbone: Uso e Impatto", type: "mc", typeLabel: "Scelta Multipla", question: "Quale combustibile fossile ha generalmente un rapporto di emissioni di CO₂ per unità di energia più alto tra questi?", options: ["Il carbone", "Il gas naturale", "Il metano", "Nessuna differenza"], correct: "Il carbone", explanation: "Il carbone emette più CO₂ per unità di energia rispetto al gas naturale." },
+      { id: "M3-R11", topic: "4. Carbone: Uso e Impatto", type: "vf", typeLabel: "Vero o Falso", question: "Il carbon coke si ottiene riscaldando il litantrace in assenza di aria.", correct: "Vero", explanation: "Vero: la distillazione secca del litantrace senza aria produce il coke." },
+      { id: "M3-R12", topic: "4. Carbone: Uso e Impatto", type: "timeline", typeLabel: "Linea Temporale • Uso del Carbone", question: "Ordina le fasi dall'estrazione all'impiego finale:", correctOrder: ["Estrazione in miniera", "Trasporto all'impianto", "Combustione o cokefazione", "Produzione di energia o ghisa"], explanation: "Il carbone estratto viene avviato a uso energetico o siderurgico." },
+      { id: "M3-R13", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "mc", typeLabel: "Scelta Multipla", question: "Quale forma assume il gas naturale quando viene trasportato via nave su lunghe rotte marittime?", options: ["GNL (Gas Naturale Liquefatto)", "Carbone solido", "Asfalto liquido", "Paraffina"], correct: "GNL (Gas Naturale Liquefatto)", explanation: "Per il trasporto marittimo il gas viene liquefatto a bassa temperatura come GNL." },
+      { id: "M3-R14", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "vf", typeLabel: "Vero o Falso", question: "Il gas naturale è composto in gran parte da metano (CH₄).", correct: "Vero", explanation: "Vero: il metano costituisce la quota principale del gas naturale." },
+      { id: "M3-R15", topic: "5. Gas Naturale: Metano, GNL e Reti", type: "timeline", typeLabel: "Linea Temporale • Rete del Gas", question: "Ordina le fasi dal giacimento alla casa:", correctOrder: ["Estrazione e trattamento", "Trasporto nei gasdotti", "Riduzione pressione e odorizzazione", "Consegna alle utenze"], explanation: "Dal giacimento alle utenze attraverso condotte e stazioni di controllo." }
+    ]
+  }
+};
+
+// Genera un set casuale pescando da tutti e 3 i modelli su 3 argomenti:
+// max 5 domande per argomento su 1 schermo (3 argomenti x 5 = 15 domande)
+// oppure 15 domande per argomento sui 3 schermi (3 argomenti x 15 = 45 domande)
+function generateRandomQuizSet(resolutionMode) {
+  const allQuestions = [];
+  ["model1", "model2", "model3"].forEach(mKey => {
+    ["left", "center", "right"].forEach(zKey => {
+      modelsBank[mKey][zKey].forEach(q => {
+        allQuestions.push({ ...q });
+      });
+    });
+  });
+
+  // 3 macro-argomenti richiesti: Petrolio, Carbone, Gas Naturale
+  const getMacroTopic = (topicStr) => {
+    const t = topicStr.toLowerCase();
+    if (t.includes("petrolio")) return "petrolio";
+    if (t.includes("carbone")) return "carbone";
+    return "gas";
+  };
+
+  const shuffleArray = (arr) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  const perMacroLimit = resolutionMode === "classic" ? 5 : 15;
+  const macroKeys = ["petrolio", "carbone", "gas"];
+  let selectedPool = [];
+
+  macroKeys.forEach(mk => {
+    const matching = shuffleArray(allQuestions.filter(q => getMacroTopic(q.topic) === mk));
+    // A volte sceglie un unico tipo (es. tutto Vero/Falso o tutto Scelta Multipla) per variare il modello casuale
+    const availableTypes = [...new Set(matching.map(q => q.type))];
+    const singleTypeChance = Math.random();
+    let chosenForMacro = [];
+
+    if (singleTypeChance < 0.25 && availableTypes.length > 0) {
+      const pickedType = availableTypes[Math.floor(Math.random() * availableTypes.length)];
+      const sameTypePool = shuffleArray(matching.filter(q => q.type === pickedType));
+      chosenForMacro = sameTypePool.slice(0, perMacroLimit);
+      if (chosenForMacro.length < perMacroLimit) {
+        const rest = matching.filter(q => !chosenForMacro.includes(q));
+        chosenForMacro = chosenForMacro.concat(rest.slice(0, perMacroLimit - chosenForMacro.length));
+      }
+    } else {
+      chosenForMacro = matching.slice(0, perMacroLimit);
+    }
+
+    selectedPool = selectedPool.concat(chosenForMacro);
+  });
+
+  selectedPool = shuffleArray(selectedPool).map((q, idx) => ({
+    ...q,
+    id: `RND-${idx + 1}-${Math.random().toString(36).slice(2, 6)}`
+  }));
+
+  if (resolutionMode === "classic") {
+    return {
+      left: selectedPool.slice(0, 15),
+      center: [],
+      right: []
+    };
+  }
+
+  return {
+    left: selectedPool.slice(0, 15),
+    center: selectedPool.slice(15, 30),
+    right: selectedPool.slice(30, 45)
+  };
+}
+
+function getActiveQuestionsDB(resolutionMode, adminModel, customRandomSet) {
+  if (adminModel === "random") {
+    return customRandomSet || generateRandomQuizSet(resolutionMode);
+  }
+  return modelsBank[adminModel] || modelsBank.model1;
+}
+
+function createEmptyZoneState(activeDB) {
+  const timelineOrders = {};
+  ["left", "center", "right"].forEach(zoneKey => {
+    timelineOrders[zoneKey] = {};
+    (activeDB[zoneKey] || []).forEach((q, idx) => {
+      if (q.type === "timeline") {
+        const arr = [...q.correctOrder];
+        const shuffled = [...arr].sort(() => Math.random() - 0.5);
+        timelineOrders[zoneKey][idx] = shuffled.every((v, i) => v === arr[i])
+          ? [arr[2], arr[0], arr[3], arr[1]]
+          : shuffled;
+      }
+    });
+  });
+
+  return {
+    left:   { index: 0, answers: {}, skipped: {}, timelineOrders: timelineOrders.left, draftMatch: {} },
+    center: { index: 0, answers: {}, skipped: {}, timelineOrders: timelineOrders.center, draftMatch: {} },
+    right:  { index: 0, answers: {}, skipped: {}, timelineOrders: timelineOrders.right, draftMatch: {} }
+  };
+}
+
+let state = {
+  resolution: "classic",
+  adminModel: "model1",
+  pendingAdminModel: "model1",
+  randomQuestionsSet: null,
+  hasStartedOnce: false,
+  inFinalPages: false,
+  finalPageIndex: 0,
+  isFullscreen: false,
+  zones: createEmptyZoneState(modelsBank.model1)
+};
+
+const zoneAdvanceTimers = {
+  left: null,
+  center: null,
+  right: null
+};
+
+function clearZoneTimer(zoneKey) {
+  if (zoneAdvanceTimers[zoneKey]) {
+    clearTimeout(zoneAdvanceTimers[zoneKey]);
+    zoneAdvanceTimers[zoneKey] = null;
+  }
+}
+
+function clearAllTimers() {
+  ["left", "center", "right"].forEach(clearZoneTimer);
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function updateHeaderBadges() {
+  const resText = state.resolution === "classic"
+    ? "Classica (15 Domande)"
+    : "5760 × 1080 (3 Schermi • 45 Domande)";
+  const modelText = MODEL_META[state.adminModel]?.label || "Modello 1";
+  document.getElementById("header-mode-badge").innerHTML =
+    `<strong>${escapeHTML(modelText)}</strong> • ${escapeHTML(resText)}`;
+}
+
+// Modalità Admin (visibile nella Home Page)
+function openAdminModal() {
+  state.pendingAdminModel = state.adminModel;
+  syncAdminModalCards();
+  document.getElementById("admin-modal-overlay").classList.add("open");
+}
+
+function closeAdminModal() {
+  document.getElementById("admin-modal-overlay").classList.remove("open");
+}
+
+function chooseAdminModel(modelKey) {
+  state.pendingAdminModel = modelKey;
+  syncAdminModalCards();
+}
+
+function syncAdminModalCards() {
+  const keys = ["model1", "model2", "model3", "random"];
+  keys.forEach(k => {
+    const el = document.getElementById(`admin-opt-${k}`);
+    if (el) el.classList.toggle("selected", state.pendingAdminModel === k);
+  });
+}
+
+function applyAdminSelection() {
+  state.adminModel = state.pendingAdminModel;
+  if (state.adminModel === "random") {
+    state.randomQuestionsSet = generateRandomQuizSet(state.resolution);
+  } else {
+    state.randomQuestionsSet = null;
+  }
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  state.zones = createEmptyZoneState(activeDB);
+  state.hasStartedOnce = false;
+  state.inFinalPages = false;
+  state.finalPageIndex = 0;
+
+  updateHeaderBadges();
+  closeAdminModal();
+
+  if (document.getElementById("quiz-view").style.display === "block") {
+    renderQuiz();
+  } else {
+    document.getElementById("btn-first-start").style.display = "block";
+    document.getElementById("resume-controls").style.display = "none";
+  }
+}
+
+// Tutto Schermo a fianco al titolo quando si è nei quiz
+function toggleQuizFullscreen() {
+  const nextState = !state.isFullscreen;
+  state.isFullscreen = nextState;
+  document.body.classList.toggle("is-fullscreen", nextState);
+
+  const btn = document.getElementById("btn-fullscreen-toggle");
+  if (nextState) {
+    btn.textContent = "🗗 Esci Tutto Schermo";
+    btn.classList.add("active");
+    window.scrollTo({ left: 0, top: 0 });
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } else {
+    btn.textContent = "⛶ Tutto Schermo";
+    btn.classList.remove("active");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && state.isFullscreen) {
+    state.isFullscreen = false;
+    document.body.classList.remove("is-fullscreen");
+    const btn = document.getElementById("btn-fullscreen-toggle");
+    if (btn) {
+      btn.textContent = "⛶ Tutto Schermo";
+      btn.classList.remove("active");
+    }
+  }
+});
+
+function selectResolution(mode) {
+  state.resolution = mode;
+  document.getElementById("btn-mode-classic").classList.toggle("active", mode === "classic");
+  document.getElementById("btn-mode-triple").classList.toggle("active", mode === "triple");
+
+  const jumpGroup = document.getElementById("triple-jump-controls");
+  if (mode === "classic") {
+    document.body.classList.remove("triple-mode");
+    jumpGroup.style.display = "none";
+  } else {
+    document.body.classList.add("triple-mode");
+    if (document.getElementById("quiz-view").style.display === "block") {
+      jumpGroup.style.display = "inline-flex";
+    }
+  }
+
+  if (state.adminModel === "random") {
+    state.randomQuestionsSet = generateRandomQuizSet(mode);
+    const activeDB = getActiveQuestionsDB(mode, state.adminModel, state.randomQuestionsSet);
+    state.zones = createEmptyZoneState(activeDB);
+  }
+
+  updateHeaderBadges();
+}
+
+function scrollTripleTo(xPos) {
+  if (state.isFullscreen) return;
+  window.scrollTo({ left: xPos, top: 0, behavior: "smooth" });
+}
+
+function startQuizFresh() {
+  clearAllTimers();
+  if (state.adminModel === "random") {
+    state.randomQuestionsSet = generateRandomQuizSet(state.resolution);
+  }
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  state.hasStartedOnce = true;
+  state.inFinalPages = false;
+  state.finalPageIndex = 0;
+  state.zones = createEmptyZoneState(activeDB);
+  enterQuizView();
+}
+
+function continueQuiz() {
+  enterQuizView();
+}
+
+function enterQuizView() {
+  document.getElementById("home-view").style.display = "none";
+  document.getElementById("quiz-view").style.display = "block";
+  document.getElementById("btn-admin-mode").style.display = "none";
+  document.getElementById("btn-fullscreen-toggle").style.display = "inline-block";
+  document.getElementById("btn-go-home").style.display = "inline-block";
+  document.getElementById("header-progress-badge").style.display = "inline-block";
+  document.getElementById("triple-jump-controls").style.display =
+    state.resolution === "triple" ? "inline-flex" : "none";
+
+  const wrapper = document.getElementById("app-wrapper");
+  wrapper.classList.add("in-quiz");
+  if (state.resolution === "triple") {
+    document.body.classList.add("triple-mode");
+  } else {
+    document.body.classList.remove("triple-mode");
+  }
+
+  renderQuiz();
+}
+
+function returnToHome() {
+  clearAllTimers();
+  const wasOnThanksPage =
+    state.inFinalPages &&
+    (state.resolution === "triple" || state.finalPageIndex === 1);
+
+  if (state.isFullscreen) {
+    state.isFullscreen = false;
+    document.body.classList.remove("is-fullscreen");
+    const fsBtn = document.getElementById("btn-fullscreen-toggle");
+    fsBtn.textContent = "⛶ Tutto Schermo";
+    fsBtn.classList.remove("active");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.getElementById("quiz-view").style.display = "none";
+  document.getElementById("home-view").style.display = "flex";
+  document.getElementById("btn-admin-mode").style.display = "inline-block";
+  document.getElementById("btn-fullscreen-toggle").style.display = "none";
+  document.getElementById("btn-go-home").style.display = "none";
+  document.getElementById("header-progress-badge").style.display = "none";
+  document.getElementById("triple-jump-controls").style.display = "none";
+
+  document.getElementById("app-wrapper").classList.remove("in-quiz");
+  window.scrollTo({ left: 0, top: 0 });
+
+  // Se esci dai Ringraziamenti (o se il modello è casuale e vuoi rigenerare senza salvare memoria)
+  if (wasOnThanksPage) {
+    state.hasStartedOnce = false;
+    state.inFinalPages = false;
+    state.finalPageIndex = 0;
+    if (state.adminModel === "random") {
+      state.randomQuestionsSet = generateRandomQuizSet(state.resolution);
+    }
+    const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+    state.zones = createEmptyZoneState(activeDB);
+    document.getElementById("btn-first-start").style.display = "block";
+    document.getElementById("resume-controls").style.display = "none";
+    return;
+  }
+
+  if (state.hasStartedOnce) {
+    document.getElementById("btn-first-start").style.display = "none";
+    document.getElementById("resume-controls").style.display = "grid";
+  }
+}
+
+function getStats() {
+  const activeZones = state.resolution === "triple" ? ["left", "center", "right"] : ["left"];
+  const total = activeZones.length * QUESTIONS_PER_ZONE;
+  let correct = 0;
+  let wrong = 0;
+  let skipped = 0;
+
+  activeZones.forEach(z => {
+    const zState = state.zones[z];
+    for (let i = 0; i < QUESTIONS_PER_ZONE; i++) {
+      if (zState.answers[i]) {
+        if (zState.answers[i].isCorrect) correct++;
+        else wrong++;
+      } else if (zState.skipped[i]) {
+        skipped++;
+      }
+    }
+  });
+
+  const handled = correct + wrong + skipped;
+  return { total, handled, correct, wrong, skipped, activeZones };
+}
+
+function updateGlobalHeader() {
+  const stats = getStats();
+  document.getElementById("global-answered-count").textContent = `${stats.handled}/${stats.total}`;
+}
+
+function renderQuiz() {
+  updateGlobalHeader();
+  const container = document.getElementById("quiz-view");
+
+  if (state.inFinalPages) {
+    renderFinalPages(container);
+    return;
+  }
+
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+
+  if (state.resolution === "classic") {
+    container.innerHTML = `
+      <div class="single-screen-container">
+        ${renderZoneHTML(activeDB, "left", "Schermo Principale", false, true)}
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="triple-screen-grid">
+        ${renderZoneHTML(activeDB, "left", "Schermo Sinistro • Sezione 1", false, false)}
+        ${renderZoneHTML(activeDB, "center", "Schermo Centrale • Sezione 2", true, true)}
+        ${renderZoneHTML(activeDB, "right", "Schermo Destro • Sezione 3", false, false)}
+      </div>
+    `;
+  }
+}
+
+function renderZoneHTML(activeDB, zoneKey, zoneTitle, isCenter, showTerminaBtn) {
+  const zState = state.zones[zoneKey];
+  const idx = zState.index;
+  const q = activeDB[zoneKey][idx];
+  const savedAns = zState.answers[idx];
+  const isSkipped = !savedAns && Boolean(zState.skipped[idx]);
+
+  let handledInZone = 0;
+  for (let i = 0; i < QUESTIONS_PER_ZONE; i++) {
+    if (zState.answers[i] || zState.skipped[i]) handledInZone++;
+  }
+  const progressPct = (handledInZone / QUESTIONS_PER_ZONE) * 100;
+
+  let centerImgBlock = "";
+  if (isCenter) {
+    const vis = centerVisuals[idx % centerVisuals.length];
+    centerImgBlock = `
+      <div class="center-illustration-box">
+        <div class="center-illustration-caption">
+          <h4>Schema Visivo • Domanda ${idx + 1}</h4>
+          <p><strong>${escapeHTML(vis.title)}:</strong> ${escapeHTML(vis.desc)}</p>
+        </div>
+        <div class="center-illustration-svg">
+          ${vis.svg}
+        </div>
+      </div>
+    `;
+  }
+
+  let interactionHTML = "";
+
+  if (q.type === "vf") {
+    interactionHTML = `
+      <div class="options-list vf-grid">
+        ${["Vero", "Falso"].map(opt => {
+          let cls = "opt-btn";
+          if (savedAns) {
+            if (opt === q.correct) cls += " selected-correct";
+            else if (opt === savedAns.userChoice) cls += " selected-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" ${savedAns ? "disabled" : ""}
+              onclick="submitSingleChoice('${zoneKey}', ${idx}, '${opt}')">
+              ${opt === "Vero" ? "✅ VERO" : "❌ FALSO"}
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (q.type === "mc") {
+    interactionHTML = `
+      <div class="options-list">
+        ${q.options.map((opt, oIdx) => {
+          let cls = "opt-btn";
+          if (savedAns) {
+            if (opt === q.correct) cls += " selected-correct";
+            else if (opt === savedAns.userChoice) cls += " selected-wrong";
+          }
+          return `
+            <button type="button" class="${cls}" data-choice="${escapeHTML(opt)}" ${savedAns ? "disabled" : ""}
+              onclick="submitMCFromButton('${zoneKey}', ${idx}, this)">
+              <strong style="color:var(--accent-gold);">${String.fromCharCode(65 + oIdx)}.</strong>
+              <span>${escapeHTML(opt)}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (q.type === "match") {
+    const rightOptions = [...q.pairs.map(p => p.right)].sort();
+    const draft = zState.draftMatch[idx] || [];
+    interactionHTML = `
+      <div class="match-list">
+        ${q.pairs.map((pair, pIdx) => {
+          const prevVal = savedAns ? savedAns.userChoice[pIdx] : (draft[pIdx] || "");
+          return `
+            <div class="match-row">
+              <div class="match-left">${escapeHTML(pair.left)}</div>
+              <select class="match-select" id="match-${zoneKey}-${idx}-${pIdx}" ${savedAns ? "disabled" : ""}
+                onchange="saveMatchDraft('${zoneKey}', ${idx}, ${pIdx}, this.value)">
+                <option value="">-- Seleziona abbinamento --</option>
+                ${rightOptions.map(ro => `
+                  <option value="${escapeHTML(ro)}" ${prevVal === ro ? "selected" : ""}>${escapeHTML(ro)}</option>
+                `).join("")}
+              </select>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      ${!savedAns ? `<button type="button" class="btn-confirm-complex" onclick="submitMatch('${zoneKey}', ${idx})">Conferma Collegamenti ✓</button>` : ""}
+    `;
+  } else if (q.type === "timeline") {
+    const currentOrder = savedAns ? savedAns.userChoice : zState.timelineOrders[idx];
+    interactionHTML = `
+      <div class="timeline-list">
+        ${currentOrder.map((stepText, sIdx) => `
+          <div class="timeline-item">
+            <span class="timeline-step-num">${sIdx + 1}</span>
+            <span class="timeline-text">${escapeHTML(stepText)}</span>
+            ${!savedAns ? `
+              <div class="timeline-arrows">
+                <button type="button" class="arrow-btn" title="Sposta su" ${sIdx === 0 ? "disabled" : ""} onclick="moveTimelineItem('${zoneKey}', ${idx}, ${sIdx}, -1)">▲</button>
+                <button type="button" class="arrow-btn" title="Sposta giù" ${sIdx === currentOrder.length - 1 ? "disabled" : ""} onclick="moveTimelineItem('${zoneKey}', ${idx}, ${sIdx}, 1)">▼</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      </div>
+      ${!savedAns ? `<button type="button" class="btn-confirm-complex" onclick="submitTimeline('${zoneKey}', ${idx})">Conferma Ordine Temporale ✓</button>` : ""}
+    `;
+  }
+
+  let feedbackHTML = "";
+  if (savedAns) {
+    feedbackHTML = `
+      <div class="feedback-banner ${savedAns.isCorrect ? "ok" : "ko"}">
+        ${savedAns.isCorrect ? "🎉 Risposta Esatta!" : "⚠️ Risposta Errata."} ${escapeHTML(q.explanation)}
+      </div>
+    `;
+  } else if (isSkipped) {
+    feedbackHTML = `
+      <div class="feedback-banner skip">
+        ⏭️ Domanda saltata. Puoi comunque rispondere oppure andare ai risultati con <strong>Termina Quiz</strong>.
+      </div>
+    `;
+  }
+
+  const terminaButtonHTML = showTerminaBtn
+    ? `<button type="button" class="btn-termina-quiz" onclick="openFinalPages()">📊 Termina Quiz</button>`
+    : ``;
+
+  return `
+    <div class="monitor-zone ${isCenter ? "center-monitor" : ""}">
+      <div>
+        <div class="zone-header">
+          <span class="zone-tag">${escapeHTML(zoneTitle)}</span>
+          <span class="page-counter">Domanda ${idx + 1} di ${QUESTIONS_PER_ZONE}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width: ${progressPct}%"></div>
+        </div>
+        ${centerImgBlock}
+      </div>
+
+      <div class="question-card">
+        <div>
+          <div class="q-top-bar">
+            <div class="q-meta-badges">
+              <span class="q-type-badge">${escapeHTML(q.typeLabel)}</span>
+              <span class="q-topic-badge">${escapeHTML(q.topic)}</span>
+            </div>
+            <button type="button" class="btn-skip-question ${isSkipped ? "is-skipped" : ""}"
+              ${savedAns ? "disabled" : ""}
+              onclick="skipQuestion('${zoneKey}', ${idx})">
+              ${isSkipped ? "⏭️ Saltata • Avanti →" : "⏭️ Salta domanda"}
+            </button>
+          </div>
+
+          <div class="q-text">${escapeHTML(q.question)}</div>
+          ${interactionHTML}
+          ${feedbackHTML}
+        </div>
+
+        <div class="zone-footer">
+          <button type="button" class="btn-nav" ${idx === 0 ? "disabled" : ""} onclick="changeZonePage('${zoneKey}', -1)">
+            ← Precedente
+          </button>
+          <div class="footer-center-slot">
+            ${terminaButtonHTML}
+          </div>
+          <button type="button" class="btn-nav" ${idx === QUESTIONS_PER_ZONE - 1 ? "disabled" : ""} onclick="changeZonePage('${zoneKey}', 1)">
+            Successiva →
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, userChoice) {
+  clearZoneTimer(zoneKey);
+  delete state.zones[zoneKey].skipped[qIdx];
+  state.zones[zoneKey].answers[qIdx] = { isCorrect, userChoice };
+  renderQuiz();
+
+  zoneAdvanceTimers[zoneKey] = setTimeout(() => {
+    zoneAdvanceTimers[zoneKey] = null;
+    if (state.inFinalPages) return;
+    if (state.zones[zoneKey].index === qIdx && qIdx < QUESTIONS_PER_ZONE - 1) {
+      state.zones[zoneKey].index = qIdx + 1;
+      renderQuiz();
+    }
+  }, 1150);
+}
+
+function skipQuestion(zoneKey, qIdx) {
+  clearZoneTimer(zoneKey);
+  if (!state.zones[zoneKey].answers[qIdx]) {
+    state.zones[zoneKey].skipped[qIdx] = true;
+  }
+  if (qIdx < QUESTIONS_PER_ZONE - 1) {
+    state.zones[zoneKey].index = qIdx + 1;
+  }
+  renderQuiz();
+}
+
+function submitSingleChoice(zoneKey, qIdx, chosenValue) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  const q = activeDB[zoneKey][qIdx];
+  handleAnswerAndAdvance(zoneKey, qIdx, chosenValue === q.correct, chosenValue);
+}
+
+function submitMCFromButton(zoneKey, qIdx, btnEl) {
+  const chosenValue = btnEl.getAttribute("data-choice") || "";
+  submitSingleChoice(zoneKey, qIdx, chosenValue);
+}
+
+function saveMatchDraft(zoneKey, qIdx, pIdx, val) {
+  if (!state.zones[zoneKey].draftMatch[qIdx]) {
+    state.zones[zoneKey].draftMatch[qIdx] = [];
+  }
+  state.zones[zoneKey].draftMatch[qIdx][pIdx] = val;
+}
+
+function submitMatch(zoneKey, qIdx) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  const q = activeDB[zoneKey][qIdx];
+  const userSelections = [];
+  let allSelected = true;
+
+  q.pairs.forEach((_, pIdx) => {
+    const sel = document.getElementById(`match-${zoneKey}-${qIdx}-${pIdx}`);
+    const val = sel ? sel.value : "";
+    if (!val) allSelected = false;
+    userSelections.push(val);
+  });
+
+  if (!allSelected) {
+    alert("Completa tutti gli abbinamenti prima di confermare!");
+    return;
+  }
+
+  const isCorrect = q.pairs.every((pair, pIdx) => userSelections[pIdx] === pair.right);
+  handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, userSelections);
+}
+
+function moveTimelineItem(zoneKey, qIdx, itemIdx, direction) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const arr = state.zones[zoneKey].timelineOrders[qIdx];
+  const targetIdx = itemIdx + direction;
+  if (targetIdx < 0 || targetIdx >= arr.length) return;
+  [arr[itemIdx], arr[targetIdx]] = [arr[targetIdx], arr[itemIdx]];
+  renderQuiz();
+}
+
+function submitTimeline(zoneKey, qIdx) {
+  if (state.zones[zoneKey].answers[qIdx]) return;
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  const q = activeDB[zoneKey][qIdx];
+  const currentOrder = [...state.zones[zoneKey].timelineOrders[qIdx]];
+  const isCorrect = q.correctOrder.every((val, i) => currentOrder[i] === val);
+  handleAnswerAndAdvance(zoneKey, qIdx, isCorrect, currentOrder);
+}
+
+function changeZonePage(zoneKey, delta) {
+  clearZoneTimer(zoneKey);
+  const next = state.zones[zoneKey].index + delta;
+  if (next >= 0 && next < QUESTIONS_PER_ZONE) {
+    state.zones[zoneKey].index = next;
+    renderQuiz();
+  }
+}
+
+function openFinalPages() {
+  clearAllTimers();
+  state.inFinalPages = true;
+  state.finalPageIndex = 0;
+  window.scrollTo({ left: 0, top: 0 });
+  renderQuiz();
+}
+
+function renderFinalPages(container) {
+  const stats = getStats();
+  const activeDB = getActiveQuestionsDB(state.resolution, state.adminModel, state.randomQuestionsSet);
+  const zoneNames = { left: "Schermo Sinistro", center: "Schermo Centrale", right: "Schermo Destro" };
+
+  let reviewItemsHTML = "";
+  stats.activeZones.forEach(zKey => {
+    (activeDB[zKey] || []).forEach((q, idx) => {
+      const ans = state.zones[zKey].answers[idx];
+      const wasSkipped = !ans && Boolean(state.zones[zKey].skipped[idx]);
+      let statusClass = "";
+      let badge = "⚪ Non risposta";
+
+      if (ans) {
+        statusClass = ans.isCorrect ? "ok" : "ko";
+        badge = ans.isCorrect ? "✅ Corretta" : "❌ Errata";
+      } else if (wasSkipped) {
+        statusClass = "skip";
+        badge = "⏭️ Saltata";
+      }
+
+      const prefix = state.resolution === "triple"
+        ? `[${zoneNames[zKey]} • D.${idx + 1}] `
+        : `[D.${idx + 1}] `;
+
+      reviewItemsHTML += `
+        <div class="review-item ${statusClass}">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px; gap:10px;">
+            <strong>${escapeHTML(prefix + q.question)}</strong>
+            <span style="flex-shrink:0; font-weight:700;">${badge}</span>
+          </div>
+          <div style="color:var(--accent-blue); font-size:0.8rem; margin-bottom:3px;">Argomento: ${escapeHTML(q.topic)}</div>
+          <div style="color:var(--text-muted); font-size:0.85rem;">${escapeHTML(q.explanation)}</div>
+        </div>
+      `;
+    });
+  });
+
+  const reviewBoxHTML = `
+    <div class="final-screen-box">
+      <div>
+        <div class="zone-header">
+          <span class="zone-tag">Pagina Finale 1 di 2 • Verifica Risultati</span>
+          <span class="page-counter">Esito Completo</span>
+        </div>
+        <h2 style="font-size:1.7rem; color:#ffffff;">Riepilogo Risposte Corrette, Errate e Saltate</h2>
+        <div class="score-summary-bar">
+          <div class="score-pill good"><span class="num">${stats.correct}</span><span>Corrette</span></div>
+          <div class="score-pill bad"><span class="num">${stats.wrong}</span><span>Errate</span></div>
+          <div class="score-pill skipped"><span class="num">${stats.skipped}</span><span>Saltate</span></div>
+          <div class="score-pill tot"><span class="num">${stats.correct}/${stats.total}</span><span>Punteggio</span></div>
+        </div>
+      </div>
+
+      <div class="review-scroll">
+        ${reviewItemsHTML}
+      </div>
+
+      <div class="zone-footer">
+        <button type="button" class="btn-nav" onclick="backToQuestionsFromFinal()">← Torna alle Domande</button>
+        <button type="button" class="btn-start" style="width:auto; padding:12px 24px; font-size:1rem;" onclick="goToThanksPage()">
+          Vai ai Ringraziamenti →
+        </button>
+      </div>
+    </div>
+  `;
+
+  const thanksBoxHTML = `
+    <div class="final-screen-box">
+      <div class="zone-header">
+        <span class="zone-tag">Pagina Finale 2 di 2 • Conclusione</span>
+        <span class="page-counter">Grazie!</span>
+      </div>
+
+      <div class="thanks-center">
+        <div style="font-size:4rem; margin-bottom:14px;">🏆🛢️⚡</div>
+        <h2>Grazie per aver completato il Quiz!</h2>
+        <p>
+          Presentazione e percorso interattivo su <strong>Petrolio, Carbone e Gas Naturale</strong> realizzati da <strong>Benny Salvino</strong>.<br>
+          Hai totalizzato <strong>${stats.correct} risposte corrette su ${stats.total}</strong> (saltate: <strong>${stats.skipped}</strong>).
+        </p>
+        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn-nav" onclick="switchClassicFinalPage(0)">← Rivedi Risposte</button>
+          <button type="button" class="btn-start" style="width:auto; padding:14px 28px;" onclick="returnToHome()">
+            🏠 Torna alla Home Page
+          </button>
+        </div>
+      </div>
+
+      <div class="zone-footer">
+        <span style="color:var(--text-muted); font-size:0.88rem;">Petrolio, Carbone e Gas • Edizione Interattiva</span>
+        <span style="color:var(--accent-gold); font-size:0.88rem; font-weight:700;">Benny Salvino</span>
+      </div>
+    </div>
+  `;
+
+  if (state.resolution === "classic") {
+    container.innerHTML = `
+      <div class="single-screen-container">
+        ${state.finalPageIndex === 0 ? reviewBoxHTML : thanksBoxHTML}
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div class="triple-screen-grid">
+        <div class="monitor-zone" style="grid-column: span 2;">
+          ${reviewBoxHTML}
+        </div>
+        <div class="monitor-zone">
+          ${thanksBoxHTML}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function goToThanksPage() {
+  if (state.resolution === "classic") {
+    switchClassicFinalPage(1);
+  } else if (!state.isFullscreen) {
+    scrollTripleTo(3840);
+  }
+}
+
+function switchClassicFinalPage(pageIdx) {
+  state.finalPageIndex = pageIdx;
+  renderQuiz();
+}
+
+function backToQuestionsFromFinal() {
+  state.inFinalPages = false;
+  renderQuiz();
+}
+</script>
+</body>
+</html>
